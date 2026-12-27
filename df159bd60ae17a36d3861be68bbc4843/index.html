@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>私藏</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#203b3f;background:#f7f4eb;font:15px/1.65 -apple-system,"PingFang SC",sans-serif}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px}
+section{width:min(340px,100%);min-width:0;text-align:center}
+svg{width:156px;display:block;margin:auto}
+h1{margin:21px 0 9px;font:500 31px/1.45 "Songti SC",STSong,serif;letter-spacing:.28em;text-indent:.28em}
+p{color:#546764;font-size:13px;margin:0 0 24px}
+input,button{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;padding:10px 12px}
+input{width:100%;min-width:0;padding:13px 14px;font-size:16px;border:1px solid #a3b2a7;border-radius:7px;background:#fffdf8}
+:focus-visible{outline:2px solid #ae672e;outline-offset:3px}
+#open,#lock{background:#214a49;border-radius:7px;color:#fffced}
+#open{margin:14px 0 6px;width:100%;letter-spacing:5px;text-indent:5px}
+#choose{font-size:14px;color:#35635e;text-decoration:underline;text-underline-offset:4px}
+#message{min-height:24px;color:#9b4824;margin:4px 0 0}
+iframe{position:fixed;inset:0;border:0;width:100%;height:100%;background:#f7f4eb}
+#lock{position:fixed;right:14px;bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;padding:7px 14px;border-radius:20px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main id="gate">
+<section>
+<svg viewBox="0 0 160 160" aria-hidden="true">
+<defs>
+ <clipPath id="circle"><circle cx="80" cy="80" r="75"/></clipPath>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#152e3d"/><stop offset=".6" stop-color="#697f83"/><stop offset="1" stop-color="#eab77a"/></linearGradient>
+</defs>
+<g clip-path="url(#circle)">
+ <path fill="url(#sky)" d="M0 0h160v160H0z"/>
+ <path fill="#ffe5ac" d="M95 26a17 17 0 1 0 22 22A19 19 0 0 1 95 26"/>
+ <path stroke="#fff8d8" d="M42 44h6m-3-3v6m23-26h1m-7 35h1m66 9h1M26 68h1m47-35h1"/>
+ <path fill="#47616a" d="M0 83l32-16 39 21 44-19 45 17v25H0z"/>
+ <path fill="#264854" d="M0 60l35 27 46 13 44-16 35-24v50H0z"/>
+ <path fill="#82918c" d="M0 102h160v58H0z"/>
+ <path stroke="#ffda9c" d="M94 105h12m-9 3h5m-13 4h18m-12 3h8m-12 4h21m-14 5h7m-17 5h15"/>
+ <path fill="#1d383c" d="M0 81q34 32 76 34l-31 4 56 14q32-5 59-24v51H0z"/>
+</g></svg>
+<h1>私藏</h1>
+<p>密钥只在此设备上使用，刷新后重新上锁。</p>
+<input type="password" id="key" aria-label="访问密钥" placeholder="粘贴密钥" autocomplete="off" spellcheck="false" autocapitalize="off">
+<button type="button" id="open">打开</button>
+<button type="button" id="choose">选取密钥文件</button>
+<input type="file" id="file" hidden>
+<p id="message" role="status"></p>
+</section>
+</main>
+<template id="reader"><iframe id="page" sandbox="allow-scripts" referrerpolicy="no-referrer" title="正文"></iframe></template>
+<button type="button" id="lock" hidden>上锁</button>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const gate=el('gate'), field=el('key'), file=el('file'), lock=el('lock'), msg=el('message');
+const bytes = s => Uint8Array.from(atob(s), ch=>ch.charCodeAt(0));
+const sealed = bytes('xoBZGUhsKuCNXzLXDXylPeBGzt+P/1yc5/LRQu3A5QjLvH+pLa6oTzs1yKarYc6BM9ZW4kFKnVo2PDxDgUPmEsLyLAqQIs6LF/c/U+YIDpF/Lu8ITT2TlVx5zRBnfCxIM3jACNDbMBLoj6zEP8BmFpRV6oc08xXDn3EIia6qmmyWCbZSWGoTobMg8A==');
+let attempt = 0;
+function closePage(){
+  attempt++;
+  field.value=file.value=msg.textContent='';
+  el('page')?.remove();
+  lock.hidden=true;
+  gate.hidden=false;
+}
+async function unlock(text){
+  const n=++attempt;
+  field.value=file.value=msg.textContent='';
+  if (window.top!==window.self || !window.isSecureContext || !crypto.subtle) {
+    msg.textContent='请用浏览器直接打开安全链接。';
+    return;
+  }
+  try{
+    const s=text.trim();
+    if (!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(s)) throw Error();
+    const raw=bytes(s.replace(/-/g,'+').replace(/_/g,'/')+'=');
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    raw.fill(0);
+    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.slice(0,12)},key,sealed.slice(12));
+    if(n!==attempt) return;
+    const page=el('reader').content.firstElementChild.cloneNode();
+    page.srcdoc=new TextDecoder('utf-8',{fatal:true}).decode(data);
+    lock.before(page);
+    lock.hidden=false;
+    gate.hidden=true;
+    page.focus();
+  }catch{
+    if(n===attempt) msg.textContent='未能打开，请核对密钥和文件。';
+  }
+}
+el('open').onclick=()=>unlock(field.value);
+field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();unlock(field.value)}};
+el('choose').onclick=()=>file.click();
+file.onchange=async()=>{
+  const item=file.files[0];
+  if(!item) return;
+  try{await unlock(item.size<=128 ? await item.text() : '')}catch{closePage();msg.textContent='无法读取文件。'}
+};
+lock.onclick=()=>{closePage();field.focus()};
+window.addEventListener('pagehide',closePage);
+if(window.top!==window.self) gate.hidden=true;
+</script>
+</body>
+</html>
