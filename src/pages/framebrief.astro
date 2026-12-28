@@ -9,52 +9,81 @@ import Base from '../layouts/Base.astro';
     <meta name="referrer" content="no-referrer" />
   </Fragment>
   <div class="framebrief">
-    <div class="bar intro">
-      <h2><svg viewBox="0 0 100 100" width="34" height="34" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg>FrameBrief</h2>
-      <button class="link" id="about">使用说明</button>
+    <div class="toolbar">
+      <div class="brand">
+        <h2><svg viewBox="0 0 100 100" width="31" height="31" aria-hidden="true"><path fill="currentColor" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg>FrameBrief</h2>
+        <span>修图交接助手</span>
+      </div>
+      <div class="tools">
+        <button id="about" aria-label="使用说明" title="使用说明">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 17v-.3"/></svg>
+          <span>使用说明</span>
+        </button>
+        <button id="copy" class="outline" title="复制清单" aria-label="复制清单">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>
+          <span>复制清单</span>
+        </button>
+        <button id="save" class="primary" aria-label="导出 TXT">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg>
+          导出<span>TXT</span>
+        </button>
+      </div>
     </div>
-    <p class="lede">粘贴修图反馈，按照片编号生成交接单。</p>
-    <section aria-labelledby="input-heading" id="inputPanel">
-      <div class="bar heading">
-        <h3 id="input-heading"><label for="chat">客户消息</label></h3>
-        <div class="tools">
-          <select id="sample" aria-label="选择虚构示例"></select>
-          <button id="load" class="link">载入示例</button>
+    <div class="work">
+      <section id="inputPanel" aria-labelledby="input-heading">
+        <div class="line">
+          <h3 id="input-heading">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>
+            客户消息
+          </h3>
           <button id="reset" class="link">清空</button>
+          <button id="fold" aria-expanded="false" aria-controls="editor"><span>编辑消息</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
-      </div>
-      <textarea autocomplete="off" id="chat" spellcheck="false" rows="6" placeholder="每行一条消息，请先去掉个人信息。&#10;10:05 C108 提亮一点，保留路牌。"></textarea>
-      <div class="files">
-        <label for="files">照片编号 <small>选填</small></label>
-        <textarea autocomplete="off" rows="1" id="files" placeholder="用空格或顿号分隔，如 A/0017、B/0017" spellcheck="false"></textarea>
-      </div>
-      <div class="bar action">
-        <small><span id="linecount"></span> · 仅在本机处理，不自动保存</small>
-        <button id="go" class="primary">整理交接单 <span aria-hidden="true">→</span></button>
-      </div>
-    </section>
-    <section id="sheet" aria-labelledby="sheet-heading">
-      <div class="bar heading">
-        <h3 id="sheet-heading">修图交接单</h3>
-        <div class="tools">
-          <button id="copy" class="link">复制清单</button>
-          <button id="save" class="link">导出 TXT</button>
+        <div id="editor">
+          <p class="hint">粘贴脱敏后的对话，按时间顺序每行一条。</p>
+          <label for="chat" class="line">对话原文 <small id="linecount"></small></label>
+          <textarea autocomplete="off" id="chat" spellcheck="false" rows="7" placeholder="例如&#10;10:05 C108 提亮一点，保留路牌。"></textarea>
+          <label for="files" class="line">照片编号 <small>选填</small></label>
+          <textarea autocomplete="off" id="files" rows="2" placeholder="用空格或顿号分隔，如 A/0017、B/0017" spellcheck="false"></textarea>
+          <button id="go" class="primary">整理交接单 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <p class="privacy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>仅在本机处理，不上传或自动保存</p>
         </div>
+      </section>
+      <section id="sheet" aria-labelledby="sheet-heading">
+        <div class="cover">
+          <div id="scene" aria-hidden="true"><div class="photo"></div></div>
+          <div class="caption">
+            <div id="series"></div>
+            <h3 id="sheet-heading">修图交接单</h3>
+            <p id="status" role="status"></p>
+          </div>
+        </div>
+        <div class="results">
+          <div class="line filter">
+            <div id="tabs" aria-label="按处理状态筛选"></div>
+            <button id="ask" class="link">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h4"/></svg>
+              复制待确认问题
+            </button>
+          </div>
+          <div id="rows"></div>
+          <div class="line note"><small>导出包含所有分组，不含原话记录。</small><small>请先核对，再交接。</small></div>
+        </div>
+      </section>
+    </div>
+    <section id="samples" aria-label="切换示例">
+      <div class="line">
+        <h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14m8-14v14M3 10h5m-5 4h5m8-4h5m-5 4h5"/></svg>示例选片</h3>
+        <small>选择图片切换虚构案例</small>
       </div>
-      <div class="notice" id="status" role="status"></div>
-      <div class="tabs" id="tabs" aria-label="按处理状态筛选"></div>
-      <div id="rows"></div>
-      <div class="bar controls">
-        <button class="link" id="ask">复制待确认问题</button>
-        <small>导出包含全部分组，不含原话记录。</small>
-      </div>
+      <div id="strip"></div>
     </section>
-<dialog id="help"><h2>第一次使用</h2><p class="help">先载入一组虚构示例试试。清空后再粘贴脱敏的中文消息，页面不会读取照片或聊天软件。</p>
+<dialog id="help"><h2>第一次使用</h2><p class="help">点击底部的图片可以切换虚构示例，配图由 AI 生成。清空后再粘贴脱敏的中文消息，页面不会读取照片或聊天软件。</p>
 <p>1. 有重名时输入带目录的编号，例如 A/0017、B/0017。需要区分版本时，在消息里写明 v1 或第一版。</p>
 <p>2. 每条消息一行，按发生顺序粘贴。尽量只贴客户的话。每句带编号和一个动作。发现同一张照片的时间倒序会暂停，跨天请附日期。</p>
 <p>3. 展开原话检查撤回和限制。得到答复后点「核对」逐张修改，明确底片、操作和不能动的内容。未确认的项目不会列入可交接组。</p>
 <p>4. 复制或导出会包含所有分组，包括待确认问题。问题可能引用部分原话，请先检查隐私。刷新会丢失未导出的工作。</p>
-<details id="model"><summary>本地文本分类 · 不联网，不自动保存</summary><p>用 156 条短语在本地建立分类模型，按中文字词相似度识别 16 类常见意图，再按编号和消息顺序处理改口。无法理解所有口语、图片或指代。请逐条对照原话，避免误改。</p></details>
+<details id="model"><summary>本地文本分类 · 输入内容不上传，不自动保存</summary><p>用 156 条短语在本地建立分类模型，按中文字词相似度识别 16 类常见意图，再按编号和消息顺序处理改口。无法理解所有口语、图片或指代。请逐条对照原话，避免误改。</p></details>
 <div class="bar"><button id="ok" class="primary">知道了</button></div></dialog>
 <dialog id="edit"><form id="review" autocomplete="off"><h2>人工核对</h2><div id="evidence" class="quote"></div>
 <label for="eid">文件名</label><input id="eid" required>
@@ -322,18 +351,43 @@ let records=[],tab='all',dirty=false,edited=false,editing=-1,example=true,token;
 const stages={ready:'可交接',hold:'待确认',off:'保留 / 取消'};
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(token);token=setTimeout(()=>$('toast').hidden=true,3100)}
-examples.forEach((ex,i)=>$('sample').add(new Option('示例 '+String(i+1).padStart(2,'0')+' · '+ex[0],i)));
+let active=0;
+const number=i=>String(i+1).padStart(2,'0');
+const compact=matchMedia('(max-width:920px)');
+function editor(open){
+ $('inputPanel').classList.toggle('expanded',open);
+ $('fold').setAttribute('aria-expanded',String(open));
+ $('fold').querySelector('span').textContent=open?'收起':'编辑消息';
+}
+$('fold').onclick=()=>editor(!$('inputPanel').classList.contains('expanded'));
+$('strip').innerHTML=examples.map(([name],i)=>
+ '<button class="sample" data-img="'+i+'" aria-label="载入示例 '+number(i)+' '+esc(name)+'"><span class="photo"></span><strong><b>'+number(i)+'</b>'+esc(name)+'</strong></button>'
+).join('');
+$('strip').onclick=e=>{
+ const button=e.target.closest('.sample');
+ if(!button||!discard())return;
+ active=Number(button.dataset.img);
+ exampleLoad();
+ if(compact.matches)editor(false);
+ if($('sheet').getBoundingClientRect().top<0)$('sheet').scrollIntoView({block:'start'})
+};
 function count(){const n=$('chat').value.split('\n').filter(x=>x.trim()).length;$('linecount').textContent=n+' 条消息'}
 function render(){
  count();
  const holds=records.filter(t=>t.state==='hold'), ready=records.filter(t=>t.state==='ready');
- $('status').textContent=dirty?'原文有改动，请重新整理后再导出。':!records.length?'输入消息后点击「整理交接单」。':(example?'示例 · ':'')+(ready.length+' 项可交接，'+holds.length+' 项需确认。核对原话后再交接。')
- $('tabs').innerHTML=Object.entries({all:'全部',...stages}).map(([key,name])=>'<button data-view="'+key+'" aria-pressed="'+(key===tab)+'">'+name+' '+records.filter(t=>key==='all'||t.state===key).length+'</button>').join('');
+ $('scene').hidden=!example;
+ $('scene').dataset.img=active;
+ for(const button of $('strip').children)button.setAttribute('aria-pressed',String(example&&Number(button.dataset.img)===active));
+ $('series').textContent=example?'修图交接单 · 示例 '+number(active):'FRAMEBRIEF';
+ $('sheet-heading').textContent=example?examples[active][0]:'修图交接单';
+ $('status').textContent=dirty?'原文有改动，请重新整理后再导出。':!records.length?'粘贴脱敏的客户消息，再点击「整理交接单」。':
+   records.length+' 项反馈  ·  '+ready.length+' 项可交接  ·  '+holds.length+' 项待确认';
+ $('tabs').innerHTML=Object.entries({all:'全部',...stages}).map(([key,name])=>'<button data-view="'+key+'" aria-pressed="'+(key===tab)+'">'+name+' <span>'+records.filter(t=>key==='all'||t.state===key).length+'</span></button>').join('');
  $('rows').classList.toggle('muted',dirty)
  $('rows').innerHTML=records.map((t,i)=>{
   if(tab!=='all'&&t.state!==tab)return '';
   const hold=t.state==='hold';
-  return '<article class="card" data-no="'+i+'"><div class="meta"><span class="file">'+esc(t.id)+'</span><span class="tag '+t.state+'">'+stages[t.state]+'</span>'+(t.manual?'<small>已手核</small>':'')+'</div><button class="link review" '+(dirty?'disabled':'')+'>核对</button>'+
+  return '<article class="card" data-no="'+i+'"><div class="meta"><span class="file">'+esc(t.id)+'</span><span class="tag '+t.state+'">'+stages[t.state]+'</span>'+(t.manual?'<small>已手核</small>':'')+'</div><button class="link review" '+(dirty?'disabled':'')+'><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12H4zm10-10 4 4M14 20h6"/></svg>核对</button>'+
     (hold?'':'<p class="job">'+esc(t.job)+'</p>')+
     (t.limit?'<p class="limit">'+esc(t.limit)+'</p>':'')+
     (hold?'<p class="question">'+esc(t.question)+'</p>':'')+
@@ -348,13 +402,12 @@ function run(focus=false){
  if(!$('chat').value.trim()){toast('请先输入客户消息');$('chat').focus();return}
  if(edited&&!confirm('重新整理会替换当前手动修改，继续吗？'))return;
  records=arrange($('files').value,$('chat').value);edited=false;dirty=false;tab='all';render();
- if(focus&&$('sheet').getBoundingClientRect().top>innerHeight/2)$('sheet').scrollIntoView({block:'start'})
+ if(focus&&compact.matches){editor(false);$('sheet').scrollIntoView({block:'start'})}
 }
 function exampleLoad(){
- const d=examples[Number($('sample').value)];$('files').value=d[1];$('chat').value=d[2];edited=false;example=true;run()
+ const d=examples[active];$('files').value=d[1];$('chat').value=d[2];edited=false;example=true;run()
 }
 function discard(){return !(edited||(!example&&($('chat').value||$('files').value)))||confirm('要替换现有输入和核对结果吗？未导出的修改会丢失。')}
-$('load').onclick=()=>{if(discard())exampleLoad()};
 $('reset').onclick=()=>{if(!discard())return;$('files').value=$('chat').value='';records=[];tab='all';dirty=example=edited=false;render();$('chat').focus()};
 for(const key of ['chat','files'])$(key).oninput=()=>{example=false;count();if(!dirty){dirty=true;render()}};
 $('go').onclick=()=>run(true);
@@ -401,110 +454,217 @@ exampleLoad();
 </Base>
 
 <style is:global>
+  /* The dark surround is confined to this tool. */
+  body {
+    --pane:#1b1d1f; --lift:#272a2c; --border:#333638; --dim:#a1a7a7;
+    --gold:#f6c87a; --soft:#39332a; --mono:ui-monospace,Menlo,monospace;
+    --text-color:#f1f2f0; --heading-color:var(--text-color); --link-color:var(--gold);
+    max-width:1280px; padding:0 clamp(16px,3vw,56px);
+    color-scheme:dark; background:#101213; -webkit-font-smoothing:antialiased;
+  }
+  body > header {display:flex; align-items:center; justify-content:space-between; height:58px}
+  body > header .title h1 {margin:0; font-size:17px; letter-spacing:-.04em}
+  body > header nav p {margin:0; display:flex; gap:22px}
+  body > header nav a {color:#c3c6c7; margin:0; font-size:13px}
+  body > header nav a:hover {color:var(--gold)}
+  body > footer {font-size:12px; color:var(--dim); padding:18px 0 22px}
   .framebrief {
-    --muted: #62666c;
-    --rule: #dcdfe2;
-    --soft: #f7f8f9;
-    --pause: #915511;
-    --ok: #206848;
-    margin: 30px 0 16px;
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#131516; border:1px solid var(--border); border-radius:12px;
+    overflow:clip; box-shadow:0 12px 40px #0002;
   }
-  @media (prefers-color-scheme: dark) {
-    .framebrief {
-      --muted: #a1b6bd;
-      --rule: #35525b;
-      --soft: #092e38;
-      --pause: #ffc57a;
-      --ok: #88d8b7;
-    }
-  }
-  .framebrief :is(input,textarea,button,select,dialog) {
-    box-sizing: border-box;
-    border: 1px solid var(--rule);
-    border-radius: 5px;
-    background: var(--background-color);
-    font: inherit;
-    color: inherit;
-  }
-  .framebrief :is(button,select,summary) {cursor:pointer}
-  .framebrief :is(button,select) {min-height:34px; font-size:14px; padding:4px 10px}
-  .framebrief :focus-visible {outline:2px solid var(--link-color); outline-offset:2px}
-  .framebrief :is(textarea,input) {width:100%; display:block; padding:9px 12px; line-height:1.65}
-  .framebrief textarea {resize:vertical}
-  .framebrief :is(button,select):disabled {opacity:.45; cursor:default}
-  .framebrief .link {color:var(--link-color); background:none; border:none; padding:4px 0}
-  .framebrief .link:enabled:hover {text-decoration:underline}
-  .framebrief .primary {border:none; padding:8px 17px; background:var(--heading-color); color:var(--background-color); font-weight:600}
-  .framebrief .primary:hover {opacity:.84}
-  .framebrief .primary span {padding-left:6px}
-  .framebrief :is(.bar,.tools,.right,h2,.files,.tabs) {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
-  .framebrief .bar {justify-content:space-between}
-  .framebrief .tools {gap:16px}
-  .framebrief :is(h2,h3) {margin:0}
-  .framebrief h2 {gap:9px; letter-spacing:-.04em}
-  .framebrief h3 {font-size:17px}
-  .framebrief .lede {margin:5px 0 24px}
-  .framebrief :is(small,.notice,summary) {color:var(--muted); font-size:13px}
-  .framebrief .heading {margin:0 0 9px}
-  .framebrief #help p.help {color:var(--muted)}
-  .framebrief #sample {max-width:100%; font-size:13px; padding:3px 8px}
-  .framebrief #chat {field-sizing:content; min-height:calc(9.9em + 26px); max-height:calc(16.5em + 26px); font-variant-numeric:tabular-nums; padding:12px 14px; background:var(--soft)}
-  .framebrief .files {margin-top:12px; font-size:14px}
-  .framebrief #files {field-sizing:content; flex:1; min-width:0; max-height:9em; padding:7px 11px}
-  .framebrief .action {margin-top:15px}
-  .framebrief #sheet {margin-top:30px; padding-top:20px; border-top:1px dashed var(--rule); scroll-margin-top:12px}
-  .framebrief .notice {margin:-4px 0 8px}
-  .framebrief .tabs {gap:20px; border-bottom:1px solid var(--rule)}
-  .framebrief .tabs button {border:0; background:none; border-radius:0; color:var(--muted); padding:9px 0; border-bottom:2px solid transparent; margin-bottom:-1px}
-  .framebrief .tabs button[aria-pressed=true] {color:var(--heading-color); font-weight:bold; border-color:currentColor}
-  .framebrief .tabs button:hover {color:var(--link-color)}
-  .framebrief .card {display:grid; grid-template-columns:145px minmax(0,1fr) auto; gap:5px 14px; padding:17px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; font-size:15px}
-  .framebrief .meta {grid-column:1;grid-row:1 / span 3;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-  .framebrief .file {font:600 15px/1.6 Menlo,monospace; color:var(--heading-color); max-width:100%}
-  .framebrief .tag {font-size:13px; color:var(--muted)}
-  .framebrief .tag::before {content:''; display:inline-block; background:currentColor; border-radius:50%; width:6px; height:6px; margin:0 6px 2px 0}
-  .framebrief .ready {color:var(--ok)}
-  .framebrief :is(.hold,.question,.changes,.warn) {color:var(--pause)}
-  .framebrief .review {grid-column:3; grid-row:1; align-self:start; padding:0; min-height:24px}
-  .framebrief .card > :is(p,details) {grid-column:2; margin:0}
-  .framebrief .job {font-weight:600; color:var(--heading-color)}
-  .framebrief .limit {font-size:14px}
-  .framebrief details p {margin:6px 0; white-space:pre-wrap; font-size:14px}
-  .framebrief summary:hover {color:var(--link-color)}
-  .framebrief .quote {font-size:14px; padding:8px 12px; background:var(--soft); white-space:pre-wrap}
-  .framebrief .controls {padding-top:10px}
-  .framebrief dialog {padding:24px; max-width:min(520px,94%); color:var(--text-color); overflow-wrap:anywhere}
-  .framebrief dialog::backdrop {background:#00141f63}
-  .framebrief dialog label {display:block; margin:12px 0 5px; font-size:14px}
-  .framebrief dialog .bar {margin-top:16px}
-  .framebrief dialog h2 {margin-bottom:14px; font-size:19px}
-  .framebrief #help p {margin:10px 0; font-size:15px}
-  .framebrief #toast {position:fixed; bottom:25px; left:50%; transform:translateX(-50%); padding:9px 14px; width:max-content; max-width:86%; background:var(--heading-color); color:var(--background-color); font-size:14px; border-radius:5px}
+  .framebrief * {box-sizing:border-box}
+  .framebrief :is(h2,h3,p) {margin:0; font-family:inherit}
+  .framebrief :is(h2,h3,button,.line,.brand,.tools,.toolbar,.privacy,.meta,.bar) {display:flex;align-items:center;gap:8px}
+  .framebrief :is(.line,.toolbar,.bar) {justify-content:space-between}
+  .framebrief h3 {font-size:15px; font-weight:600; letter-spacing:.025em}
+  .framebrief .ico {flex:none;width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .framebrief h3 .ico {color:var(--gold);width:18px;height:18px}
+  .framebrief small {font-size:12px;color:var(--dim);font-weight:400}
+  .framebrief :is(button,textarea,input,select) {font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:6px}
+  .framebrief :is(button,summary,select) {cursor:pointer}
+  .framebrief button {justify-content:center; padding:6px 12px; min-height:34px; font-size:13px; white-space:nowrap; transition:color .14s,background .14s,border-color .14s}
+  .framebrief button:disabled {opacity:.38;cursor:default}
+  .framebrief button:enabled:hover {background:var(--lift);color:var(--gold)}
+  .framebrief :focus-visible {outline:2px solid var(--gold); outline-offset:2px}
+  .framebrief .outline {border-color:#474b4d}
+  .framebrief .primary {color:#271e10; background:var(--gold); border-color:var(--gold); font-weight:650}
+  .framebrief .primary:enabled:hover {color:#15100b; background:#ffdb9e}
+  .framebrief .link {color:var(--dim);padding:3px 6px;min-height:28px}
+  .framebrief .toolbar {padding:13px 22px;background:var(--pane);border-bottom:1px solid var(--border)}
+  .framebrief .brand {gap:16px}
+  .framebrief .brand h2 {font:700 21px/1.25 Verdana,sans-serif;letter-spacing:-.055em;gap:9px}
+  .framebrief .brand svg {color:var(--gold)}
+  .framebrief .brand span {padding-left:16px;border-left:1px solid #424547;color:#c8cbcc;font-size:13px}
+  .framebrief #save {gap:5px}
+  .framebrief .work {display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,32%,414px)}
+  .framebrief #inputPanel {grid-area:1/2;background:var(--pane);border-left:1px solid var(--border);padding:21px 22px;min-width:0}
+  .framebrief .hint {font-size:13px;color:var(--dim);margin-top:4px}
+  .framebrief #editor {display:flex;flex-direction:column;min-height:min(545px,calc(100% - 30px))}
+  .framebrief label {display:block;font-size:13px;font-weight:550;margin:18px 0 8px}
+  .framebrief :is(textarea,input,select) {width:100%;padding:10px 12px;background:#101214;border-color:#373a3b;resize:vertical;line-height:1.8;display:block}
+  .framebrief :is(textarea,input,select):focus {outline:0;border-color:#ceab70}
+  .framebrief #linecount {font:12px var(--mono)}
+  .framebrief #chat {font-variant-numeric:tabular-nums;field-sizing:content; min-height:218px; max-height:390px;flex:1}
+  .framebrief #files {field-sizing:content;min-height:65px;max-height:135px;font:13px/1.65 var(--mono)}
+  .framebrief #go {margin:20px 0 11px;width:100%;min-height:41px;font-size:14px}
+  .framebrief .privacy {color:var(--dim);font-size:12px;justify-content:center;gap:5px}
+  .framebrief .privacy .ico {width:14px}
+  .framebrief #fold {display:none}
+  .framebrief #sheet {min-width:0;grid-area:1/1}
+  .framebrief .cover {position:relative;isolation:isolate;overflow:hidden;background:#17191a}
+  .framebrief #scene {position:absolute;inset:0 0 0 auto;width:min(61%,454px);mask-image:linear-gradient(90deg,transparent,#000 62%);z-index:-1}
+  .framebrief .photo {position:absolute;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(var(--crop,-50%)) scale(1.01);background:url(/framebrief-examples.webp) no-repeat 0 0/300% 200%}
+  .framebrief [data-img="0"] {--crop:-40.5%}
+  .framebrief #scene[data-img="0"] {--crop:-32.5%}
+  .framebrief [data-img="1"] {--crop:-41%}
+  .framebrief [data-img="1"] .photo {background-position:50% 0}
+  .framebrief [data-img="2"] .photo {background-position:100% 0}
+  .framebrief [data-img="3"] .photo {background-position:0 100%}
+  .framebrief [data-img="4"] .photo {background-position:50% 100%}
+  .framebrief [data-img="5"] .photo {background-position:100% 100%}
+  .framebrief .caption {padding:22px 28px 24px;background:linear-gradient(90deg,#141617 0%,#14161780 39%,transparent 81%)}
+  .framebrief #series {font:12px/1.5 var(--mono);color:var(--gold);letter-spacing:.06em}
+  .framebrief #sheet-heading {font-size:26px;font-weight:600;letter-spacing:.025em;margin:4px 0}
+  .framebrief #status {font-size:13px;color:#cccecd}
+  .framebrief .results {padding:0 26px}
+  .framebrief .filter {padding:14px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .framebrief #tabs {display:flex;gap:2px;padding:3px;background:#242729;border-radius:7px}
+  .framebrief #tabs button {font-size:13px;gap:7px;min-height:29px;padding:3px 11px;color:#bfc4c4}
+  .framebrief #tabs button span {font:12px var(--mono);pointer-events:none}
+  .framebrief #tabs button[aria-pressed=true] {background:#453c2d;color:var(--gold)}
+  .framebrief #tabs button:hover {color:var(--gold)}
+  .framebrief #ask {color:var(--gold);font-size:13px;gap:5px}
+  .framebrief .card {display:grid;grid-template-columns:minmax(112px,21%) minmax(0,1fr) auto;gap:3px 16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+  .framebrief .meta {grid-column:1;grid-row:1/span 3;flex-wrap:wrap;align-items:flex-start;gap:6px 8px}
+  .framebrief .file {font:600 15px/1.55 var(--mono);color:#f4f5f4;width:100%;min-width:0}
+  .framebrief .tag {color:var(--dim);display:inline-flex;align-items:center;gap:6px;font-size:12px}
+  .framebrief .tag::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .framebrief .ready {color:#90d1ae}
+  .framebrief :is(.hold,.question,.warn,.changes) {color:var(--gold)}
+  .framebrief .review {grid-column:3;grid-row:1;padding:0 6px;min-height:24px;gap:5px}
+  .framebrief .review .ico {width:14px;height:14px}
+  .framebrief .card > :is(p,details) {grid-column:2}
+  .framebrief .card .job {font-size:15px;line-height:1.6;font-weight:550}
+  .framebrief .limit {color:#c5c8c9;font-size:13px}
+  .framebrief summary {display:list-item;color:var(--dim);font-size:12px;padding:3px 0}
+  .framebrief summary:hover {color:var(--gold)}
+  .framebrief .note {padding:13px 0;flex-wrap:wrap}
   .framebrief .muted {opacity:.55}
-  .framebrief #rows:empty::before {content:"暂无记录"; color:var(--muted); display:block; padding:28px 0; text-align:center}
+  .framebrief #rows:empty::before {content:"暂无记录";display:block;padding:56px 0;text-align:center;color:var(--dim)}
+  .framebrief #samples {padding:14px 22px 20px;background:var(--pane);border-top:1px solid var(--border)}
+  .framebrief #samples h3 {font-size:14px}
+  .framebrief #strip {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:10px}
+  .framebrief .sample {position:relative;padding:0;overflow:hidden;isolation:isolate;aspect-ratio:1.95;width:100%;border:0}
+  .framebrief .sample .photo {z-index:-1}
+  .framebrief .sample::after {content:"";position:absolute;inset:0;border:1px solid #ffffff24;border-radius:inherit}
+  .framebrief .sample:enabled:hover::after {border-color:#f6c87aad}
+  .framebrief .sample[aria-pressed=true]::after {border:2px solid var(--gold)}
+  .framebrief .sample strong {position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:8px;font-size:13px;padding:24px 11px 8px;background:linear-gradient(transparent,#000d);text-shadow:0 1px 3px #000;color:#fff;font-weight:500}
+  .framebrief .sample[aria-pressed=true] strong {color:var(--gold)}
+  .framebrief .sample b {font:12px var(--mono)}
+  .framebrief dialog {border:1px solid #424547;border-radius:12px;padding:23px;max-width:min(510px,95%);color:var(--text-color);background:var(--pane);overflow-wrap:anywhere}
+  .framebrief dialog::backdrop {background:#030405ae}
+  .framebrief dialog h2 {font-size:19px;margin-bottom:14px}
+  .framebrief dialog .bar {margin-top:16px}
+  .framebrief dialog .primary {width:auto}
+  .framebrief #help p {margin:12px 0;color:#d6d9d9}
+  .framebrief #help br {display:none}
+  .framebrief .quote,.framebrief details p {margin:6px 0;white-space:pre-wrap;font-size:13px}
+  .framebrief .quote {background:#101214;padding:9px 12px;color:#ccd0d1;border-radius:6px}
+  .framebrief #toast {position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:9px 14px;width:max-content;max-width:90%;background:var(--gold);color:#151515;font-size:14px;border-radius:6px;z-index:2}
+  @media (max-width:1100px) {
+    body {padding:0 16px}
+    .framebrief #tabs button {padding:4px 7px}
+    .framebrief .results {padding:0 17px}
+    .framebrief #inputPanel {padding:18px 15px}
+    .framebrief .caption {padding:20px 18px}
+    .framebrief .card {gap:3px 9px}
+    .framebrief #strip {gap:8px}
+    .framebrief .sample {aspect-ratio:1.6}
+  }
+  @media (min-width:921px) and (max-height:895px) {
+    body > header {height:44px}
+    .framebrief .toolbar {padding-block:9px}
+    .framebrief .caption {padding-block:15px}
+    .framebrief .filter {padding:9px 0}
+    .framebrief .card {padding:10px 0;row-gap:1px}
+    .framebrief .note {padding:8px 0}
+    .framebrief #inputPanel {padding-block:14px}
+    .framebrief #editor {min-height:0}
+    .framebrief label {margin:12px 0 6px}
+    .framebrief #chat {min-height:190px}
+    .framebrief #go {margin:14px 0 7px}
+    .framebrief #samples {padding-block:10px 14px}
+    .framebrief #strip {margin-top:8px}
+    .framebrief .sample {max-height:88px}
+  }
+  @media (max-width:920px) {
+    .framebrief .work {display:block}
+    .framebrief #inputPanel {padding:9px 17px;border:0;border-bottom:1px solid var(--border);background:#202224}
+    .framebrief #inputPanel h3 {margin-right:auto;font-size:14px}
+    .framebrief #inputPanel:not(.expanded) :is(#editor,#reset) {display:none}
+    .framebrief #fold {display:flex;color:var(--gold);padding:3px 0 3px 9px}
+    .framebrief .expanded #fold .ico {transform:rotate(180deg)}
+    .framebrief #editor {min-height:0;padding-bottom:7px}
+    .framebrief #chat {min-height:178px}
+    .framebrief #samples {padding:13px 17px 17px}
+    .framebrief #strip {grid-template-columns:repeat(3,1fr);gap:10px}
+    .framebrief .sample {aspect-ratio:2.05}
+    .framebrief .brand span {display:none}
+    .framebrief .toolbar {padding:10px 16px}
+    .framebrief .caption {background:linear-gradient(90deg,#151718 10%,#11141644 65%,transparent)}
+  }
   @media (max-width:600px) {
-    .framebrief {margin-top:22px}
-    .framebrief .lede {margin-bottom:16px; font-size:15px; text-wrap:balance}
-    .framebrief .tools {gap:12px}
-    .framebrief #inputPanel .heading {gap:5px}
-    .framebrief #inputPanel .tools {width:100%}
-    .framebrief #sample {flex:1; min-width:0; font-size:14px}
-    .framebrief .files {display:block}
-    .framebrief #files {margin-top:5px; font-size:16px}
-    @supports not (field-sizing:content) {
-      .framebrief #files {min-height:calc(3.3em + 16px)}
-      .framebrief #chat {min-height:calc(13.2em + 26px)}
-    }
-    .framebrief .action {gap:8px; margin-top:9px}
-    .framebrief #go {width:100%;padding:10px}
-    .framebrief .tabs {justify-content:space-between; gap:4px}
-    .framebrief .tabs button {font-size:13px}
-    .framebrief .card {display:block; position:relative; padding:15px 0 10px}
-    .framebrief .meta {flex-direction:row; flex-wrap:wrap; gap:4px 10px; align-items:center; margin-right:48px}
-    .framebrief .review {position:absolute; top:10px; right:0; min-height:34px}
-    .framebrief .card > :is(p,details) {margin:5px 0}
-    .framebrief .controls {gap:4px}
-    .framebrief #sheet {margin-top:22px; padding-top:13px}
-    .framebrief dialog {padding:18px}
+    body {padding:0 10px}
+    body > header {height:48px;padding:0 5px}
+    body > header .title h1 {font-size:15px}
+    body > header nav p {gap:14px}
+    body > footer {font-size:11px}
+    .framebrief {border-radius:9px}
+    .framebrief .brand h2 {font-size:17px;gap:6px}
+    .framebrief .brand svg {width:24px}
+    .framebrief .toolbar {padding:9px 11px;gap:6px}
+    .framebrief .tools {gap:5px}
+    .framebrief .tools button {padding:7px 8px}
+    .framebrief .tools .ico {width:16px}
+    .framebrief .tools span {display:none}
+    .framebrief :is(textarea,#files,input,select) {font-size:16px}
+    .framebrief #tabs {width:100%;justify-content:space-between}
+    .framebrief #tabs button {font-size:12px;gap:5px;padding:4px 7px}
+    .framebrief #tabs button span {font-size:11px}
+    .framebrief .results {padding:0 13px;display:flex;flex-direction:column}
+    .framebrief .filter {display:contents}
+    .framebrief #tabs {margin:11px 0 0}
+    .framebrief #ask {order:1;align-self:flex-start;padding:8px 0}
+    .framebrief .note {order:2;padding:0 0 12px;gap:3px}
+    .framebrief .note small:last-child {display:none}
+    .framebrief #inputPanel {padding:6px 13px}
+    .framebrief .caption {padding:17px 13px 18px;background:linear-gradient(90deg,#141718 7%,#111416c4 43%,transparent)}
+    .framebrief #scene[data-img="0"] {--crop:-38%}
+    .framebrief #scene {width:62%;mask-image:linear-gradient(90deg,transparent,#000 54%)}
+    .framebrief #sheet-heading {font-size:22px;margin:3px 0}
+    .framebrief #series,.framebrief #status {font-size:12px}
+    .framebrief #status {text-shadow:0 1px 3px #000}
+    .framebrief .card {display:block;position:relative;padding:13px 0 9px}
+    .framebrief .meta {align-items:center;margin-right:48px;margin-bottom:5px;gap:4px 11px}
+    .framebrief .meta .file {width:auto;max-width:100%;font-size:14px}
+    .framebrief .review {position:absolute;top:8px;right:0;min-height:34px}
+    .framebrief .card .job {font-size:14px}
+    .framebrief .card details {margin-top:3px}
+    .framebrief #samples {padding:12px 12px 16px}
+    .framebrief #samples h3 {font-size:13px}
+    .framebrief #samples small {font-size:11px}
+    .framebrief #strip {gap:7px}
+    .framebrief .sample {aspect-ratio:1.25}
+    .framebrief .sample strong {padding:18px 7px 6px;font-size:12px;gap:5px}
+    .framebrief .sample b {font-size:10px}
+    .framebrief dialog {padding:16px}
+  }
+  @media (max-width:370px) {
+    .framebrief #tabs button {padding:4px;gap:3px}
+    .framebrief .brand h2 {font-size:16px}
+    .framebrief .tools button {padding:6px}
+    .framebrief .sample b {display:none}
   }
 </style>
