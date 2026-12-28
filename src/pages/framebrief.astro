@@ -1,72 +1,60 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>FrameBrief · 摄影交接助手</title>
-<meta name="description" content="把客户的中文修图反馈按照片编号整理成可交接、待确认和取消清单。所有文字在浏览器内处理，支持手动核对和导出。">
-<meta name="referrer" content="no-referrer">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>
-*{box-sizing:border-box}body{--ink:#183e39;--quiet:#506761;--line:#d9e1d8;--paper:#fffefa;--saffron:#cc562b;margin:0;background:#f4f4ee;color:var(--ink);font:15px/1.55 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.01em}
-h1,h2,h3,p{margin:0}button,input,textarea,select{font:inherit;color:inherit;border-radius:9px}
-button,summary,select{cursor:pointer}button,select{background:transparent;border:1px solid #cbd6ce;padding:7px 13px;font-size:14px;font-weight:550}button:hover,summary:hover{color:#b24a26;border-color:#ba947f}button:disabled{opacity:.43;cursor:default}button:focus-visible,summary:focus-visible,textarea:focus,input:focus,select:focus{outline:3px solid #da9f6b;outline-offset:2px}
-.wrap{width:min(1180px,93%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 0}.mark{display:flex;align-items:center;gap:12px}.brand{font:700 24px Georgia,serif;letter-spacing:-.035em}.line{font-size:13px;border-left:1px solid #b9c6be;padding-left:12px;color:var(--quiet)}
-.hero{background:#133d36;color:#f9fcf1;border-radius:19px;overflow:hidden;position:relative;isolation:isolate;padding:31px 34px 34px}
-.hero svg{position:absolute;right:0;bottom:0;width:49%;height:100%;z-index:-1}.tiny{font:600 11px/1.5 Menlo,monospace;letter-spacing:.17em;color:#a6cdc3}
-h1{font:600 clamp(24px,2.18vw,33px)/1.35 "Songti SC",serif;margin:10px 0}.hero p{font-size:14px;color:#dcebe3}
-.grid{display:grid;grid-template-columns:minmax(300px, .79fr) minmax(0,1.32fr);align-items:start;gap:20px;margin:22px 0}section,aside{background:var(--paper);border-radius:18px;border:1px solid var(--line);padding:23px 24px;min-width:0}
-.bar,.right,.tabs,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.bar{justify-content:space-between}h2{font-size:19px;letter-spacing:.04em}
-.link{border:0;padding:4px;color:#486b60;font-weight:500}.help,small,.guide{font-size:13px;color:var(--quiet)}.help{margin:8px 0 17px}
-label{display:block;font-size:14px;font-weight:600;margin:17px 0 7px}textarea,input{width:100%;border:1px solid #d8dfd7;background:#f8f9f4;padding:11px 13px;line-height:1.78;display:block;resize:vertical;font-size:14px}textarea{min-height:110px}
-#chat{min-height:245px}#files{min-height:58px}#sample{max-width:75%}.primary{background:#174e43;color:#fff;border:1px solid #174e43}.primary:hover{background:#236a58;color:white}#go{width:100%;padding:13px;margin:17px 0 10px;font-size:16px}
-#model{font-size:12px;color:var(--quiet);margin-top:5px}details p{font-size:13px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}summary{font-size:13px;color:var(--quiet)}
-.tabs{margin:16px 0 12px;gap:3px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.tabs button{font-size:13px;border:none;border-radius:0;padding:9px 10px;border-bottom:3px solid transparent;color:var(--quiet)}
-.tabs button[aria-pressed=true]{border-color:#1c5749;color:#163f36;font-weight:700}
-.card{padding:17px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.card:last-child{border:0}.file{font:600 16px Menlo,monospace;overflow-wrap:anywhere}.tag{border-radius:6px;font:600 12px/1.6 "PingFang SC",sans-serif;padding:2px 8px;background:#e6eee6;color:#235a46}.hold{color:#98481d;background:#ffedda}.off{color:#5a6165;background:#e9ebed}
-.job{margin:8px 0 5px;font-size:15px;font-weight:550}.limit{font-size:14px;color:#4c6861}.note,.question,.warn{border-radius:8px;background:#fff1df;color:#803c19;padding:10px 13px;margin:8px 0;overflow-wrap:anywhere;font-size:14px}
-.card details{margin-top:8px}.quote{margin:6px 0 0;background:#f4f6ef;padding:8px 12px;color:#42554d;line-height:1.8}
-.changes{color:#914215}.notice{margin:10px 0;color:#49695e;font-size:13px}.controls{border-top:1px solid var(--line);padding-top:16px;justify-content:space-between}
-footer{display:flex;justify-content:space-between;gap:14px;padding:0 0 25px;font-size:12px;color:var(--quiet)}
-dialog{max-width:min(520px,94%);width:100%;border:none;border-radius:16px;color:var(--ink);padding:25px;background:var(--paper)}dialog::backdrop{background:#0f282686}dialog .bar{margin-top:20px}dialog textarea{min-height:73px}
-#toast{position:fixed;bottom:27px;left:50%;transform:translateX(-50%);padding:11px 19px;background:#182f2e;color:white;border-radius:10px;width:max-content;max-width:90%;z-index:4}
-[hidden]{display:none!important}.muted{opacity:.65}#rows:empty:before{content:"这里还没有记录";color:var(--quiet);display:block;padding:42px 0;text-align:center}
-@media(max-width:930px){.grid{grid-template-columns:1fr}.hero svg{width:41%;opacity:.54}.hero p{max-width:63%}.line{display:none}#chat{min-height:160px}section,aside{padding:18px 19px}.hero{padding:24px}.right button{font-size:13px}footer{display:block}}
-@media(max-width:590px){.hero svg{width:100%;opacity:.2}.hero p{max-width:100%}.hero{padding:20px}.brand{font-size:21px}.line{display:none}.tabs button{padding:8px 5px}.tabs{justify-content:space-between}.grid{margin:14px 0;gap:14px}.file{font-size:15px}.wrap{width:94%}input,textarea{font-size:16px}header{padding:13px 0}.bar h2{font-size:17px}section,aside{padding:16px}.controls{gap:8px}#chat{min-height:210px}}
-</style></head>
-<body><main class="wrap">
-<header><div class="mark"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><g fill="#1a4d40" id="blade"><path d="M3 11Q10-2 24 3L15 11Z"/></g><use href="#blade" transform="rotate(60 18 18)"/><use href="#blade" transform="rotate(120 18 18)"/><use href="#blade" transform="rotate(180 18 18)"/><use href="#blade" transform="rotate(240 18 18)"/><use href="#blade" transform="rotate(300 18 18)"/><circle cx="18" cy="18" r="4.8" fill="#e68150"/></svg><span class="brand">FrameBrief</span><span class="line">摄影工作室 · 返修交接</span></div><button id="about">使用说明</button></header>
-<div class="hero"><div class="tiny">CONTACT SHEET　 /　 01</div><h1>把客户的反馈整理成修图清单</h1><p>按照片编号梳理改动、撤回和待确认的问题。</p>
-<svg viewBox="0 0 550 175" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-<defs><linearGradient id="sky"><stop stop-color="#133d36"/><stop offset=".51" stop-color="#64968a"/><stop offset="1" stop-color="#deb37d"/></linearGradient><linearGradient id="fog"><stop stop-color="#133d36"/><stop offset=".59" stop-color="#133d36" stop-opacity="0"/></linearGradient></defs>
-<rect width="550" height="175" fill="url(#sky)"/><circle cx="369" cy="72" r="42" fill="#ffca83"/>
-<path d="M0 110L130 98 202 65 260 88 328 72 384 94 460 70 492 74 550 49V175H0" fill="#74978a"/>
-<path d="M0 128L123 76 200 95 270 80 321 100 369 114 414 108 476 82 550 106V175H0" fill="#396961"/>
-<path d="M0 145L170 99 258 115 310 113 365 126 393 124 484 98 550 83V175H0" fill="#204f47"/>
-<path d="M0 169L202 144 323 138 403 149 535 97 550 94V175H0" fill="#173931"/>
-<rect width="550" height="175" fill="url(#fog)"/><g stroke="#fffdeb" stroke-width="1.5" opacity=".81" fill="none"><path d="M271 47V23H296M445 23H469V47M271 129V152H296M445 152H469V129M362 87H378M370 79V95"/></g></svg></div>
-<div class="grid"><aside>
-<div class="bar"><h2>客户消息</h2><button id="reset" class="link">清空输入</button></div>
-<p class="help">只粘贴脱敏后的文字，每条一行。内容在浏览器内处理，不上传。</p>
-<div class="bar"><select id="sample" aria-label="虚构示例"></select><button id="load">载入示例</button></div>
-<label for="files">照片编号　<small>选填，用顿号或空格隔开</small></label>
-<textarea autocomplete="off" rows="2" id="files" placeholder="如 A/0017、B/0017、C108" spellcheck="false"></textarea>
-<label for="chat" class="bar"><span>对话原文</span><small id="linecount"></small></label>
-<textarea autocomplete="off" id="chat" spellcheck="false" rows="9" placeholder="把客户的文字粘贴到这里，每条一行。&#10;10:05 C108 提亮一点，保留路牌。"></textarea>
-<button id="go" class="primary">整理交接单　→</button>
-<details id="model"><summary>本地文本分类 · 不联网，不自动保存</summary><p>用 156 条短语在本地建立分类模型，按中文字词相似度识别 16 类常见意图，再按编号和消息顺序处理改口。无法理解所有口语、图片或指代。请逐条对照原话，避免误改。</p></details>
-</aside>
-<section id="sheet"><div class="bar"><h2>修图交接单</h2><div class="right"><button id="copy">复制清单</button><button id="save" class="primary">导出 TXT</button></div></div>
-<div class="notice" id="status" role="status"></div>
-<div class="tabs" id="tabs" aria-label="按处理状态筛选"></div>
-<div id="rows"></div>
-<div class="controls"><button id="ask">复制待确认问题</button><small>导出全部分组，未附原话记录</small></div>
-</section></div>
-<footer><span><a style="color:inherit" href="/">ShanTianQi</a>　／　FrameBrief v1.1</span><span>当前页面临时处理，关闭前请导出。最终执行以人工核对为准。</span></footer>
-<dialog id="help"><h2>第一次使用</h2><p class="help">先用一组虚构示例试试，再清空输入。清单仅辅助交接，不读取照片或聊天软件。</p>
-<p>1. 有重名时输入带目录的编号，例如 A/0017、B/0017。需要区分版本时，在消息里写明 v1 或第一版。</p><br>
-<p>2. 每条消息一行，按发生顺序粘贴。尽量只贴客户的话。每句带编号和一个动作。发现同一张照片的时间倒序会暂停，跨天请附日期。</p><br>
-<p>3. 展开原话检查撤回和限制。得到答复后点「核对」逐张修改，明确底片、操作和不能动的内容。未确认的项目不会列入可交接组。</p><br>
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="FrameBrief">
+  <Fragment slot="head">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'" />
+    <meta name="description" content="按照片编号整理中文修图反馈，核对改动、撤回和待确认的问题。文字在浏览器内处理，可导出清单。" />
+    <meta name="referrer" content="no-referrer" />
+  </Fragment>
+  <div class="framebrief">
+    <div class="bar intro">
+      <h2><svg viewBox="0 0 100 100" width="34" height="34" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg>FrameBrief</h2>
+      <button class="link" id="about">使用说明</button>
+    </div>
+    <p class="lede">粘贴修图反馈，按照片编号生成交接单。</p>
+    <section aria-labelledby="input-heading" id="inputPanel">
+      <div class="bar heading">
+        <h3 id="input-heading"><label for="chat">客户消息</label></h3>
+        <div class="tools">
+          <select id="sample" aria-label="选择虚构示例"></select>
+          <button id="load" class="link">载入示例</button>
+          <button id="reset" class="link">清空</button>
+        </div>
+      </div>
+      <textarea autocomplete="off" id="chat" spellcheck="false" rows="6" placeholder="每行一条消息，请先去掉个人信息。&#10;10:05 C108 提亮一点，保留路牌。"></textarea>
+      <div class="files">
+        <label for="files">照片编号 <small>选填</small></label>
+        <textarea autocomplete="off" rows="1" id="files" placeholder="用空格或顿号分隔，如 A/0017、B/0017" spellcheck="false"></textarea>
+      </div>
+      <div class="bar action">
+        <small><span id="linecount"></span> · 仅在本机处理，不自动保存</small>
+        <button id="go" class="primary">整理交接单 <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <section id="sheet" aria-labelledby="sheet-heading">
+      <div class="bar heading">
+        <h3 id="sheet-heading">修图交接单</h3>
+        <div class="tools">
+          <button id="copy" class="link">复制清单</button>
+          <button id="save" class="link">导出 TXT</button>
+        </div>
+      </div>
+      <div class="notice" id="status" role="status"></div>
+      <div class="tabs" id="tabs" aria-label="按处理状态筛选"></div>
+      <div id="rows"></div>
+      <div class="bar controls">
+        <button class="link" id="ask">复制待确认问题</button>
+        <small>导出包含全部分组，不含原话记录。</small>
+      </div>
+    </section>
+<dialog id="help"><h2>第一次使用</h2><p class="help">先载入一组虚构示例试试。清空后再粘贴脱敏的中文消息，页面不会读取照片或聊天软件。</p>
+<p>1. 有重名时输入带目录的编号，例如 A/0017、B/0017。需要区分版本时，在消息里写明 v1 或第一版。</p>
+<p>2. 每条消息一行，按发生顺序粘贴。尽量只贴客户的话。每句带编号和一个动作。发现同一张照片的时间倒序会暂停，跨天请附日期。</p>
+<p>3. 展开原话检查撤回和限制。得到答复后点「核对」逐张修改，明确底片、操作和不能动的内容。未确认的项目不会列入可交接组。</p>
 <p>4. 复制或导出会包含所有分组，包括待确认问题。问题可能引用部分原话，请先检查隐私。刷新会丢失未导出的工作。</p>
+<details id="model"><summary>本地文本分类 · 不联网，不自动保存</summary><p>用 156 条短语在本地建立分类模型，按中文字词相似度识别 16 类常见意图，再按编号和消息顺序处理改口。无法理解所有口语、图片或指代。请逐条对照原话，避免误改。</p></details>
 <div class="bar"><button id="ok" class="primary">知道了</button></div></dialog>
 <dialog id="edit"><form id="review" autocomplete="off"><h2>人工核对</h2><div id="evidence" class="quote"></div>
 <label for="eid">文件名</label><input id="eid" required>
@@ -76,8 +64,8 @@ dialog{max-width:min(520px,94%);width:100%;border:none;border-radius:16px;color:
 <div id="qbox"><label for="eq">需要问客户的问题</label><textarea autocomplete="off" rows="2" id="eq"></textarea></div>
 <p id="err" class="warn" hidden></p>
 <div class="bar"><button type="button" id="cancel">取消</button><button type="submit" class="primary">保存核对结果</button></div></form></dialog>
-<div id="toast" role="status" hidden></div></main>
-<script>
+<div id="toast" role="status" hidden></div></div>
+<script is:inline>
 const examples=[["傍晚人像", "DSC_021、DSC_022、DSC_023、DSC_024", "16:20 DSC_021、DSC_022 都提亮一点。\n16:22 DSC_021 去掉右侧路人。\n16:25 DSC_021 右侧路人留着吧。\n16:26 DSC_022 用第一版，先发预览。\n16:28 DSC_023 裁成方形还是横版？\n16:32 DSC_024 不用修了。"], ["局部撤回", "C012、C013、C014", "10:01　这三张都要亮一点，C013 顺便把背景路牌去掉。\n10:05　等等，牌子留着吧，三张亮一点还是要的。"], ["替换照片", "R021、R022、R023", "11:15　精修 R021、R022，第二张的车架再红一点。\n11:21　第二张换成 R023，R022 不要修了。R023 车架别动，其他按常规精修。"], ["同名文件", "A/0017、B/0017、A/0018", "12:04　0017 把右侧路人去掉，0018 直接给原片。"], ["缺少拼图", "F08、F09", "13:08　两张都留彩色，上面那张裁成方的。\n13:15　另外一张横版别裁。不要加字。"], ["底片版本", "P05、P06", "14:01　P05 还是第一版自然，基于第一版去掉地面水瓶。P06 很好，别改了。\n14:10　P05 修完先发预览，别直接发最终成片。"]];
 'use strict';
 // 用本机词例建立字级 TF-IDF 索引。相似度低或首两类太接近时拒绝猜测。
@@ -339,15 +327,15 @@ function count(){const n=$('chat').value.split('\n').filter(x=>x.trim()).length;
 function render(){
  count();
  const holds=records.filter(t=>t.state==='hold'), ready=records.filter(t=>t.state==='ready');
- $('status').textContent=dirty?'原文已变动，请重新整理。':!records.length?'输入消息后点击「整理交接单」。':(example?'虚构示例　·　':'')+(ready.length+' 项可交接，'+holds.length+' 项需确认。请先对照原话。')
+ $('status').textContent=dirty?'原文有改动，请重新整理后再导出。':!records.length?'输入消息后点击「整理交接单」。':(example?'示例 · ':'')+(ready.length+' 项可交接，'+holds.length+' 项需确认。核对原话后再交接。')
  $('tabs').innerHTML=Object.entries({all:'全部',...stages}).map(([key,name])=>'<button data-view="'+key+'" aria-pressed="'+(key===tab)+'">'+name+' '+records.filter(t=>key==='all'||t.state===key).length+'</button>').join('');
  $('rows').classList.toggle('muted',dirty)
  $('rows').innerHTML=records.map((t,i)=>{
   if(tab!=='all'&&t.state!==tab)return '';
   const hold=t.state==='hold';
-  return '<article class="card" data-no="'+i+'"><div class="bar"><div class="right"><span class="file">'+esc(t.id)+'</span><span class="tag '+t.state+'">'+stages[t.state]+'</span>'+(t.manual?'<small>已手核</small>':'')+'</div><button class="link review" '+(dirty?'disabled':'')+'>核对 ↗</button></div>'+
-    '<p class="job">'+(hold?'暂停处理':esc(t.job))+'</p>'+
-    (t.limit?'<p class="limit">保留与限制　'+esc(t.limit)+'</p>':'')+
+  return '<article class="card" data-no="'+i+'"><div class="meta"><span class="file">'+esc(t.id)+'</span><span class="tag '+t.state+'">'+stages[t.state]+'</span>'+(t.manual?'<small>已手核</small>':'')+'</div><button class="link review" '+(dirty?'disabled':'')+'>核对</button>'+
+    (hold?'':'<p class="job">'+esc(t.job)+'</p>')+
+    (t.limit?'<p class="limit">'+esc(t.limit)+'</p>':'')+
     (hold?'<p class="question">'+esc(t.question)+'</p>':'')+
     '<details><summary>查看原话 '+t.source.length+(t.changes.length?'　·　变更 '+t.changes.length:'')+'</summary>'+
     (hold&&t.job&&!t.job.startsWith('先暂停')?'<p>待复核草稿（不要执行）　'+esc(t.job)+'</p>':'')+
@@ -360,14 +348,14 @@ function run(focus=false){
  if(!$('chat').value.trim()){toast('请先输入客户消息');$('chat').focus();return}
  if(edited&&!confirm('重新整理会替换当前手动修改，继续吗？'))return;
  records=arrange($('files').value,$('chat').value);edited=false;dirty=false;tab='all';render();
- if(focus&&innerWidth<=930)$('sheet').scrollIntoView({block:'start'})
+ if(focus&&$('sheet').getBoundingClientRect().top>innerHeight/2)$('sheet').scrollIntoView({block:'start'})
 }
 function exampleLoad(){
  const d=examples[Number($('sample').value)];$('files').value=d[1];$('chat').value=d[2];edited=false;example=true;run()
 }
 function discard(){return !(edited||(!example&&($('chat').value||$('files').value)))||confirm('要替换现有输入和核对结果吗？未导出的修改会丢失。')}
 $('load').onclick=()=>{if(discard())exampleLoad()};
-$('reset').onclick=()=>{if(!discard())return;$('files').value=$('chat').value='';records=[];tab='all';dirty=example=edited=false;render();$('files').focus()};
+$('reset').onclick=()=>{if(!discard())return;$('files').value=$('chat').value='';records=[];tab='all';dirty=example=edited=false;render();$('chat').focus()};
 for(const key of ['chat','files'])$(key).oninput=()=>{example=false;count();if(!dirty){dirty=true;render()}};
 $('go').onclick=()=>run(true);
 $('tabs').onclick=e=>{if(e.target.dataset.view){tab=e.target.dataset.view;render()}};
@@ -409,4 +397,114 @@ $('copy').onclick=()=>copy(output());
 $('ask').onclick=()=>copy([...new Set(records.filter(t=>t.state==='hold').map(t=>t.question))].join('\n'));
 $('save').onclick=()=>{const blob=new Blob(['\ufeff'+output()],{type:'text/plain;charset=utf-8'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='FrameBrief-摄影交接单.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};
 exampleLoad();
-</script></body></html>
+</script>
+</Base>
+
+<style is:global>
+  .framebrief {
+    --muted: #62666c;
+    --rule: #dcdfe2;
+    --soft: #f7f8f9;
+    --pause: #915511;
+    --ok: #206848;
+    margin: 30px 0 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .framebrief {
+      --muted: #a1b6bd;
+      --rule: #35525b;
+      --soft: #092e38;
+      --pause: #ffc57a;
+      --ok: #88d8b7;
+    }
+  }
+  .framebrief :is(input,textarea,button,select,dialog) {
+    box-sizing: border-box;
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    background: var(--background-color);
+    font: inherit;
+    color: inherit;
+  }
+  .framebrief :is(button,select,summary) {cursor:pointer}
+  .framebrief :is(button,select) {min-height:34px; font-size:14px; padding:4px 10px}
+  .framebrief :focus-visible {outline:2px solid var(--link-color); outline-offset:2px}
+  .framebrief :is(textarea,input) {width:100%; display:block; padding:9px 12px; line-height:1.65}
+  .framebrief textarea {resize:vertical}
+  .framebrief :is(button,select):disabled {opacity:.45; cursor:default}
+  .framebrief .link {color:var(--link-color); background:none; border:none; padding:4px 0}
+  .framebrief .link:enabled:hover {text-decoration:underline}
+  .framebrief .primary {border:none; padding:8px 17px; background:var(--heading-color); color:var(--background-color); font-weight:600}
+  .framebrief .primary:hover {opacity:.84}
+  .framebrief .primary span {padding-left:6px}
+  .framebrief :is(.bar,.tools,.right,h2,.files,.tabs) {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .framebrief .bar {justify-content:space-between}
+  .framebrief .tools {gap:16px}
+  .framebrief :is(h2,h3) {margin:0}
+  .framebrief h2 {gap:9px; letter-spacing:-.04em}
+  .framebrief h3 {font-size:17px}
+  .framebrief .lede {margin:5px 0 24px}
+  .framebrief :is(small,.notice,summary) {color:var(--muted); font-size:13px}
+  .framebrief .heading {margin:0 0 9px}
+  .framebrief #help p.help {color:var(--muted)}
+  .framebrief #sample {max-width:100%; font-size:13px; padding:3px 8px}
+  .framebrief #chat {field-sizing:content; min-height:calc(9.9em + 26px); max-height:calc(16.5em + 26px); font-variant-numeric:tabular-nums; padding:12px 14px; background:var(--soft)}
+  .framebrief .files {margin-top:12px; font-size:14px}
+  .framebrief #files {field-sizing:content; flex:1; min-width:0; max-height:9em; padding:7px 11px}
+  .framebrief .action {margin-top:15px}
+  .framebrief #sheet {margin-top:30px; padding-top:20px; border-top:1px dashed var(--rule); scroll-margin-top:12px}
+  .framebrief .notice {margin:-4px 0 8px}
+  .framebrief .tabs {gap:20px; border-bottom:1px solid var(--rule)}
+  .framebrief .tabs button {border:0; background:none; border-radius:0; color:var(--muted); padding:9px 0; border-bottom:2px solid transparent; margin-bottom:-1px}
+  .framebrief .tabs button[aria-pressed=true] {color:var(--heading-color); font-weight:bold; border-color:currentColor}
+  .framebrief .tabs button:hover {color:var(--link-color)}
+  .framebrief .card {display:grid; grid-template-columns:145px minmax(0,1fr) auto; gap:5px 14px; padding:17px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; font-size:15px}
+  .framebrief .meta {grid-column:1;grid-row:1 / span 3;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .framebrief .file {font:600 15px/1.6 Menlo,monospace; color:var(--heading-color); max-width:100%}
+  .framebrief .tag {font-size:13px; color:var(--muted)}
+  .framebrief .tag::before {content:''; display:inline-block; background:currentColor; border-radius:50%; width:6px; height:6px; margin:0 6px 2px 0}
+  .framebrief .ready {color:var(--ok)}
+  .framebrief :is(.hold,.question,.changes,.warn) {color:var(--pause)}
+  .framebrief .review {grid-column:3; grid-row:1; align-self:start; padding:0; min-height:24px}
+  .framebrief .card > :is(p,details) {grid-column:2; margin:0}
+  .framebrief .job {font-weight:600; color:var(--heading-color)}
+  .framebrief .limit {font-size:14px}
+  .framebrief details p {margin:6px 0; white-space:pre-wrap; font-size:14px}
+  .framebrief summary:hover {color:var(--link-color)}
+  .framebrief .quote {font-size:14px; padding:8px 12px; background:var(--soft); white-space:pre-wrap}
+  .framebrief .controls {padding-top:10px}
+  .framebrief dialog {padding:24px; max-width:min(520px,94%); color:var(--text-color); overflow-wrap:anywhere}
+  .framebrief dialog::backdrop {background:#00141f63}
+  .framebrief dialog label {display:block; margin:12px 0 5px; font-size:14px}
+  .framebrief dialog .bar {margin-top:16px}
+  .framebrief dialog h2 {margin-bottom:14px; font-size:19px}
+  .framebrief #help p {margin:10px 0; font-size:15px}
+  .framebrief #toast {position:fixed; bottom:25px; left:50%; transform:translateX(-50%); padding:9px 14px; width:max-content; max-width:86%; background:var(--heading-color); color:var(--background-color); font-size:14px; border-radius:5px}
+  .framebrief .muted {opacity:.55}
+  .framebrief #rows:empty::before {content:"暂无记录"; color:var(--muted); display:block; padding:28px 0; text-align:center}
+  @media (max-width:600px) {
+    .framebrief {margin-top:22px}
+    .framebrief .lede {margin-bottom:16px; font-size:15px; text-wrap:balance}
+    .framebrief .tools {gap:12px}
+    .framebrief #inputPanel .heading {gap:5px}
+    .framebrief #inputPanel .tools {width:100%}
+    .framebrief #sample {flex:1; min-width:0; font-size:14px}
+    .framebrief .files {display:block}
+    .framebrief #files {margin-top:5px; font-size:16px}
+    @supports not (field-sizing:content) {
+      .framebrief #files {min-height:calc(3.3em + 16px)}
+      .framebrief #chat {min-height:calc(13.2em + 26px)}
+    }
+    .framebrief .action {gap:8px; margin-top:9px}
+    .framebrief #go {width:100%;padding:10px}
+    .framebrief .tabs {justify-content:space-between; gap:4px}
+    .framebrief .tabs button {font-size:13px}
+    .framebrief .card {display:block; position:relative; padding:15px 0 10px}
+    .framebrief .meta {flex-direction:row; flex-wrap:wrap; gap:4px 10px; align-items:center; margin-right:48px}
+    .framebrief .review {position:absolute; top:10px; right:0; min-height:34px}
+    .framebrief .card > :is(p,details) {margin:5px 0}
+    .framebrief .controls {gap:4px}
+    .framebrief #sheet {margin-top:22px; padding-top:13px}
+    .framebrief dialog {padding:18px}
+  }
+</style>
