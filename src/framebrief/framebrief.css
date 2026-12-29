@@ -574,3 +574,59 @@ body:has(.enlarged){overflow:hidden}
  #aspect button{gap:6px}
  #strip{gap:6px}
 }
+
+.global nav .language,.utility .language{font-size:13px;min-width:30px;min-height:36px;color:#fff;letter-spacing:.02em}
+#sampleOnly{font-size:12px;color:var(--muted);margin:8px 0 0}
+#stage .saveRow{justify-content:space-between;gap:8px}
+#stage .saveRow .open{padding-inline:16px}
+#stage #mixVersions{color:var(--tone)}
+#stage #mixVersions:disabled{color:inherit}
+#versions time{font-variant-numeric:tabular-nums}
+#mixPanel select{width:100%;text-overflow:ellipsis}
+html:lang(en) #viewfinder[data-mode="compare"] #filename:before{content:"Before"}
+html:lang(en) .coverTitle p{letter-spacing:-.012em}
+html:lang(en) .darkTitle{gap:8px}
+html:lang(en) .darkTitle #restoreShot{margin-right:4px}
+html:lang(en) .darkTitle h2{font-size:21px}
+html:lang(en) #frameName{width:7em}
+html:lang(en) #shortcuts{gap:12px}
+html:lang(en) #suggestions{flex-wrap:wrap}
+html:lang(en) .modes button{padding-inline:12px}
+@media(max-width:780px),(max-aspect-ratio:9/11){
+ .global nav{gap:12px}
+ .coverTitle p{max-width:89vw}
+ html:lang(en) .coverTitle p{max-width:23em;width:86vw}
+ html:lang(en) .viewbar{flex-wrap:wrap;gap:8px}
+ html:lang(en) .modes{order:3;width:100%;justify-content:center}
+ html:lang(en) .modes button{flex:1}
+ html:lang(en) #stage.entered .descend{display:none}
+ html:lang(en) .saveRow{font-size:13px}
+ html:lang(en) .heroActions{gap:16px}
+ html:lang(en) .rackButtons{gap:11px}
+ html:lang(en) .utility{gap:10px}
+ html:lang(en) .indexHead{flex-wrap:wrap;gap:4px}
+ html:lang(en) #tabs{gap:12px}
+ html:lang(en) #tabs button{gap:4px;font-size:12px}
+}
+@media(max-width:510px){
+ .global .author span{display:none}
+ .global .author svg{width:28px}
+ .global .navOpen{padding:6px 9px}
+ .utility .language{font-size:12px}
+ html:lang(en) .global nav{gap:11px}
+ html:lang(en) .utility .storyLink{display:none}
+ html:lang(en) #newBrief span,html:lang(en) #publish span{display:none}
+ html:lang(en) #tabs span{font-size:11px}
+ html:lang(en) .projectHead{gap:7px}
+ html:lang(en) #sampleFlag{font-size:10px}
+ html:lang(en) .darkTitle h2{font-size:17px}
+}
+@media(max-width:370px){
+ .global nav{gap:8px;font-size:12px}
+ html:lang(en) .global nav{gap:7px}
+ html:lang(en) .heroActions{font-size:13px}
+ html:lang(en) #stage .saveRow .open{padding-inline:10px}
+ html:lang(en) #tabs{gap:8px}
+ html:lang(en) #shortcuts{font-size:12px;gap:8px}
+}
+html:lang(en) #newBrief span,html:lang(en) #publish span{margin-left:-3px}

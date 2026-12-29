@@ -10,7 +10,12 @@ import '../framebrief/framebrief.css';
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5" />
-  <meta name="description" content="在浏览器里试调照片，回看每次修改。按照片编号整理中文修图反馈，核对后导出交接单。照片和消息仅在本机处理。" />
+  <meta name="description" content="在浏览器里试调照片，回看每次修改。按照片编号整理中英文修图反馈，核对后导出交接单。照片和消息仅在本机处理。" />
+  <meta property="og:title" content="FrameBrief · Photo edits with a memory" />
+  <meta property="og:description" content="Mix the framing from one version with the color from another. Edit locally and export a JPG or a photo brief." />
+  <meta property="og:image" content="https://tonkyshan.cn/framebrief/kailash.jpg" />
+  <meta property="og:image:alt" content="First light on Mount Kailash, photographed by Weichao Deng" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="author" content="ShanTianQi" />
   <title>FrameBrief | ShanTianQi</title>
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -23,7 +28,7 @@ import '../framebrief/framebrief.css';
 <header class="global">
   <div class="rail">
     <a class="author" href="/" aria-label="返回 ShanTianQi 博客"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg><span>ShanTianQi</span></a>
-    <nav><a href="#home" class="topLink">概览</a><button class="deskLink">暗房</button><a href="#story" class="storyLink">样片</a><button id="guide">使用说明</button><a href="#workspace" class="navOpen">交接台 <svg viewBox="0 0 16 16"><path d="M3 13 13 3M3 3h10v10"/></svg></a></nav>
+    <nav><a href="#home" class="topLink">概览</a><button class="deskLink">暗房</button><a href="#story" class="storyLink">样片</a><button id="guide">使用说明</button><button class="language" lang="en">EN</button><a href="#workspace" class="navOpen">交接台 <svg viewBox="0 0 16 16"><path d="M3 13 13 3M3 3h10v10"/></svg></a></nav>
   </div>
 </header>
 <dialog id="movie" aria-label="41 秒演示"><button id="closeMovie" aria-label="关闭演示">×</button><video playsinline muted controls preload="none" aria-label="带字幕的无声演示"></video></dialog>
@@ -54,17 +59,17 @@ import '../framebrief/framebrief.css';
     <div class="darkTitle"><h2>修改记录</h2><button id="restoreShot" hidden>返回样片</button><button class="import">换照片 ↗</button></div>
     <div id="versions" role="group" aria-label="选择版本"></div>
     <form id="gradeForm">
-     <div class="adjustRow"><input id="direction" placeholder="写一句修改要求" aria-label="修改要求" autocomplete="off" maxlength="80" required><button aria-label="添加版本"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
+     <div class="adjustRow"><input id="direction" placeholder="例如，提亮一点，冷一点" aria-label="修改要求" autocomplete="off" maxlength="80" required><button aria-label="添加版本"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
      <div id="shortcuts"><button type="button">提亮</button><button type="button">暖一点</button><button type="button">黑白</button><button type="button">裁方形</button><button type="button" id="undoCrop">不裁</button></div>
     </form>
-    <div class="saveRow"><button class="open" id="savePhoto">导出 JPG</button><button id="saveNotes">交接单 TXT ↓</button></div>
-    <div class="recall"><span>仅在本机处理</span></div>
+    <div class="saveRow"><button id="mixVersions">组合版本</button><button class="open" id="savePhoto">导出 JPG</button><button id="saveNotes">交接单 TXT ↓</button></div>
+    <div class="recall"><span>仅在本机处理 · 离开前请导出</span></div>
    </section>
   </div>
   <div id="veil"></div>
   <div class="coverTitle">
     <h1>FrameBrief</h1>
-    <p>每一次改动，都有迹可循。</p>
+    <p>回看每一版，自由组合构图与色彩。</p>
     <div class="heroActions">
       <button class="import open"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>打开照片</button>
       <button id="runShow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor" stroke="none"/></svg>播放改稿</button>
@@ -118,6 +123,7 @@ import '../framebrief/framebrief.css';
       <div id="loupe" aria-hidden="true"><div class="image"></div></div>
       <div class="pictureCaption"><span id="filename"></span><span id="effect" aria-live="polite"></span></div>
     </div>
+    <p id="sampleOnly" hidden>去路人为这张样片的预制效果，暗房不支持此操作。</p>
     <div id="samples"><div id="strip" aria-label="切换样片"></div></div></div>
     <section class="inspector" aria-label="核对样片的修图要求">
       <div class="inspectorHead"><h2>修图要求</h2><span id="condition" class="tag"></span></div>
@@ -143,6 +149,7 @@ import '../framebrief/framebrief.css';
   <a href="#home" class="wordmark"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg>FrameBrief</a>
   <a class="storyLink" href="#story">返回样片</a>
   <span class="spacer"></span>
+  <button class="language" lang="en">EN</button>
   <button id="about" aria-label="使用说明" title="使用说明"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.4 1-2 1.2-2 2.5m0 3v.1"/></svg></button>
   <button id="newBrief"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>新建<span>交接单</span></button>
   <button id="publish" class="paper"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出<span>清单</span></button>
@@ -180,6 +187,15 @@ import '../framebrief/framebrief.css';
   <div id="rows" aria-label="照片列表"></div>
  </section>
 </section>
+<dialog id="mixPanel">
+ <form id="mixForm">
+  <div class="dialogTop"><h2>组合版本</h2><button type="button" data-close aria-label="关闭">×</button></div>
+  <p>保留底版的构图和曝光，只借用另一版的色温和色彩效果。</p>
+  <label for="baseVersion">构图与曝光</label><select id="baseVersion"></select>
+  <label for="colorVersion">色彩来自</label><select id="colorVersion"></select>
+  <div class="bar"><button type="button" data-close>取消</button><button class="paper" type="submit">生成新版本</button></div>
+ </form>
+</dialog>
 <dialog id="library"><div class="dialogTop"><h2>选择示例</h2><button data-close aria-label="关闭">×</button></div><div id="cases"></div></dialog>
 <dialog id="inputPanel">
  <div class="dialogTop"><h2 id="inputTitle">客户消息</h2><button data-close aria-label="关闭">×</button></div>
@@ -200,9 +216,10 @@ import '../framebrief/framebrief.css';
 </dialog>
 <dialog id="help">
  <div class="dialogTop"><h2>使用说明</h2><button id="ok" data-close aria-label="关闭">×</button></div>
- <h3>暗房</h3><p>向下滚动或拖动刻度回看版本。打开照片后可点取一种颜色，或输入“调暖，提亮一点”。导出 JPG 和清单时以选中的版本为准。</p>
+ <h3>暗房</h3><p>打开 JPG、PNG、WebP 或 AVIF 照片，输入“提亮一点，冷一点”或“裁成方形”。还可以调暗、调暖、转黑白、恢复彩色、取消裁切或点选取色。只支持这些基础调整，不会自动去人或磨皮。</p>
+ <p>点选版本可回看。试试“还是第一版”，再输入“颜色用第三版”，或点「组合版本」。导出 JPG 和清单时以选中版本为准。</p>
  <h3>样片</h3><p>点击客户原话，查看当时的要求。按住照片可放大。海岸去路人的效果由预制的 AI 局部补图演示。样片中的客户对话均为虚构。</p>
- <h3>交接台</h3><p>从「新建」开始，按时间顺序粘贴脱敏的中文消息。重名时请带上目录，跨天时请带上日期。只有样片自带配图，你自己的交接单按文件名关联原话。</p>
+ <h3>交接台</h3><p>从「新建」开始，按时间顺序粘贴脱敏的中英文消息，每条带照片编号。重名时请带上目录，跨天时请带上日期。只有样片自带配图，你自己的交接单按文件名关联原话。</p>
  <p>点击文件看记录，优先处理待确认的问题。客户答复后再确认，其他改动用「手动核对」。导出包含全部分组，待确认的照片暂不执行。</p>
  <p>本地按短语和规则判断，不能理解所有口语，请检查原话。刷新后不保留输入和修改。</p>
 </dialog>
