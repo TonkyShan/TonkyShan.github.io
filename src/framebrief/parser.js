@@ -85,14 +85,24 @@ function finish(r){
   source:r.source,changes:r.changes,manual:r.manual}
 }
 export function arrange(list,chat){
- let ids=[...new Set(list.split(/[\s,，、;；]+/).map(x=>x.trim()).filter(Boolean))];
+ let ids=Array.isArray(list)?list:[...new Set(list.split(/[\s,，、;；]+/).map(x=>x.trim()).filter(Boolean))];
  const supplied=!!ids.length;
  const rows=new Map(), misc=[],nameRe=/(?:[A-Za-z0-9_\u4e00-\u9fa5-]+\/)?(?:[a-zA-Z][a-zA-Z0-9_-]*\d{1,9}|\d{3,12})(?:\.(?:jpg|jpeg|webp|avif|heic|dng|png|tiff?|cr2|arw|nef|raw))?/gi;
- const extract=s=>[...s.matchAll(nameRe)].filter(m=>{
+ // Local filenames may contain spaces, non-Latin letters, or no digits at all.
+ const known=Array.isArray(list)?[...new Set(list.map(id=>id.replace(/\.(?:jpg|jpeg|png|webp|avif)$/i,'')))].filter(Boolean).sort((a,b)=>b.length-a.length).map(id=>{
+  const escaped=id.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
+  const ext='(?:\\.(?:jpg|jpeg|png|webp|avif))?';
+  return new RegExp('(?<![a-z0-9_./-])'+escaped+ext+'(?![a-z0-9_/-]|\\.[a-z0-9])','gi')
+ }):[];
+ const extract=s=>{
+  const names=[];
+  for(const re of known)s=s.replace(re,m=>{names.push(m);return ' '.repeat(m.length)});
+  return [...names,...[...s.matchAll(nameRe)].filter(m=>{
   if(/^(?:v|version)\d+$/i.test(m[0]))return false;
   if(!/^\d+$/.test(m[0]))return true;
   return !/[:：年月日]/.test(s[m.index+m[0].length]||'')&&!/[年月日:：]/.test(s[m.index-1]||'')
- }).map(m=>m[0]);
+ }).map(m=>m[0])]
+ };
  const cleanLine=s=>s.replace(/^(?:[-•]\s*)?(?:(?:\d{4}[-/.]\d\d?[-/.]\d\d?)?\s*[\[【]?\d{1,2}[:：]\d{2}(?:[:：]\d{2})?[\]】]?\s*)?(?:(?:[Cc]lient|[Cc]ustomer|客户|顾客|客人|买家|用户|新娘|客片反馈)[：:]\s*)?/,'').trim();
  const lines=chat.split(/\n/).map(x=>x.trim()).filter(Boolean);
  const stem=x=>x.replace(/\.(?:jpg|jpeg|webp|avif|heic|dng|png|tiff?|cr2|arw|nef|raw)$/i,'').toLowerCase();
@@ -150,7 +160,7 @@ export function arrange(list,chat){
         stop(a,'取消处理，已换成 '+b.id);b.changes.push('替换 '+a.id+'，旧要求不沿用');focus=last=[b.id];seq=seq.map(k=>k===a.id?b.id:k);continue
      }
      let words=extract(s);
-     for(const id of ids)if(s.includes(id)&&!words.includes(id)&&!words.some(w=>w.includes(id)||id.includes(w)))words.push(id)
+     if(!known.length)for(const id of ids)if(s.includes(id)&&!words.includes(id)&&!words.some(w=>w.includes(id)||id.includes(w)))words.push(id)
      let chosen=[],unknown=false;
      for(const w of words){
        const hit=matches(w);
@@ -166,7 +176,7 @@ export function arrange(list,chat){
        const f=seq[number(order[1])-1];if(!f){ask(ids,'请说明「'+order[0]+'」对应的文件名。');continue}
        chosen=[f];s=s.replace(order[0],'')
      }
-     const all=s.match(/(?:这|那|共)?([两一二三四五六七八九十\d])张|全部|所有(?:的)?(?:照片|片子|图|文件)?|每一张|整组/);
+     const all=s.match(/^(?:all(?: photos| images)?|every photo)\b/i)||s.match(/(?:这|那|共)?([两一二三四五六七八九十\d])张|全部|所有(?:的)?(?:照片|片子|图|文件)?|每一张|整组/);
      if(!chosen.length&&all&&!/另外一张|另一张|上一张|下一张|这一张|那一张|上面|下面/.test(s)){
        if(all[1]&&number(all[1].replace('两','二'))!==ids.length){ask(ids,t('请核对照片数量和文件名。','Check the photo count and filenames.'));continue}
        chosen=ids;s=s.replace(all[0],'')
@@ -250,6 +260,11 @@ export function arrange(list,chat){
        for(const part of items){
          if(/(调亮|亮一点|提亮|压暗|暖一点|冷一点|转黑白|裁方形|裁成方形|磨皮|精修|预览).*(调亮|亮一点|提亮|压暗|暖一点|冷一点|转黑白|裁方形|裁成方形|磨皮|精修|预览)/.test(part)){ask(target,'请拆开确认「'+clause+'」的各项要求。');continue}
          let tag=classify(part.replace(/^(?:都|再|还要|只|稍微|也|要|再来)/,''));
+         if(/^(提亮|调亮|亮|增加曝光)(些|点|一点|一些)?$/.test(part))tag='light';
+         if(/^(压暗|调暗|暗|降低曝光)(些|点|一点|一些)?$/.test(part))tag='dark';
+         if(/^(暖调|调暖|暖|偏暖)(些|点|一点|一些)?$/.test(part))tag='warm';
+         if(/^(冷调|调冷|冷|偏冷)(些|点|一点|一些)?$/.test(part))tag='cold';
+         if(/^(方形|裁成方形|裁成正方形|1:1|裁成1:1)$/.test(part))tag='square';
          if(/^(?:只|直接)?(?:给|发)(?:我)?原[片图]$/.test(part))tag='original';
          if(/不要修了|不修了|别改了|不要再修|不用修了|取消精修|别修了|不用再修|不需要修了|保持原样/.test(part))tag='stop';
          if(/别直接发|不发最终|不要直接发|先不发成片/.test(part))tag='proof';

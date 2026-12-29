@@ -1,8 +1,11 @@
 import { arrange } from './parser.js';
+import {photoKeys,linkFiles,photoPlan} from './batch.js';
+import {attachments,showProof,bundle} from './brief-photos.js';
 import chinese from './examples.json';
 import english from './examples.en.json';
 import {en,t,setupLanguage} from './i18n.js';
-import {versionRequest,editPhrase,splitEdits} from './edits.js';
+import {versionRequest,splitEdits} from './edits.js';
+import {base,cropArea,renderPhoto,describe,adjustPart} from './photo.js';
 
 setupLanguage();
 let examples=en?english:chinese;
@@ -16,7 +19,9 @@ const number=i=>String(i+1).padStart(2,'0');
 const stages=()=>({ready:t('可交接','Ready'),hold:t('待确认','Pending'),off:t('不修改','No edits')});
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let active=0,records=[],selected=0,tab='all',edited=false,example=true,editing=-1,token;
-let chat='',files='',fresh=false,ratio='',draft=null;
+let chat='',files='',fresh=false,ratio='',draft=null,photos=[];
+const imports=attachments(remember,()=>compose(draft?.create??example));
+const briefIds=(list,photos)=>photos.length&&!list.trim()?photoKeys(photos):list;
 function toast(t){
  (document.querySelector('dialog[open]')||document.body).append($('toast'));
  $('toast').textContent=t;$('toast').hidden=false;clearTimeout(token);token=setTimeout(()=>$('toast').hidden=true,2200)
@@ -40,6 +45,7 @@ function quoteHTML(source){
  return source.map(s=>'<p><time>'+stamp(s)+'</time>'+esc(message(s))+'</p>').join('')||'<p>'+t('未找到对应的原话。','No matching messages.')+'</p>'
 }
 function linkPhotos(){
+ if(!example)linkFiles(records,photos);
  if(example){
   const links=[[6,7,0,8],[1],[2],[null,null,3],[4],[5]][active];
   records.forEach((r,i)=>{
@@ -48,10 +54,12 @@ function linkPhotos(){
   })
  }
 }
-function load(list,text,isExample,result=arrange(list,text)){
+function load(list,text,isExample,result=arrange(list,text),attached=[]){
+ photos=attached;
  files=list;chat=text;example=isExample;edited=false;tab='all';draft=null;
  records=result;linkPhotos();
- selected=Math.max(0,records.findIndex(t=>t.state==='hold'));render()
+ const firstPhoto=photos.length?records.findIndex(row=>photoPlan(row).exportable):-1;
+ selected=firstPhoto>=0?firstPhoto:Math.max(0,records.findIndex(t=>t.state==='hold'));render()
 }
 function exampleLoad(){load(examples[active][1],examples[active][2],true)}
 function discard(){return !(edited||!example||draft)||confirm(t('替换这份交接单？还没导出的修改会丢失。','Replace this brief? Unsaved changes will be lost.'))}
@@ -78,19 +86,24 @@ function compose(create){
  $('chat').value=draft?.create===create?draft.chat:create?'':chat;
  $('files').value=draft?.create===create?draft.files:create?'':files;
  $('draftCount').textContent=lineCount(countLines($('chat').value));
- $('inputError').hidden=true;$('inputPanel').showModal();$('chat').focus()
+ $('chat').dataset.example=example&&!create?chat:'';
+ imports.reset(draft?.create===create?draft.photos:create?[]:photos);
+ $('inputError').hidden=true;$('inputPanel').showModal();
+ if(!create||!example)$('chat').focus();
+ return true
 }
 $('newBrief').onclick=()=>compose(true);
 $('fold').onclick=()=>compose(false);
 function remember(){
  const text=$('chat').value,list=$('files').value;
  $('draftCount').textContent=lineCount(countLines(text));$('inputError').hidden=true;
- draft=(fresh?!text&&!list:text===chat&&list===files)?null:{create:fresh,chat:text,files:list}
+ const chosen=imports.files(),same=chosen.length===photos.length&&chosen.every((p,i)=>p===photos[i]);
+ draft=(fresh?!text&&!list&&!chosen.length:text===chat&&list===files&&same)?null:{create:fresh,chat:text,files:list,photos:chosen}
 }
 $('chat').oninput=$('files').oninput=remember;
 $('reset').onclick=()=>{
- if(($('chat').value||$('files').value)&&!confirm(t('清空编辑框里的消息和编号？已整理的清单不会改变。','Clear messages and file IDs? The current brief will remain intact.')))return;
- $('chat').value=$('files').value='';remember();$('chat').focus()
+ if(($('chat').value||$('files').value||imports.files().length)&&!confirm(t('清空本次选择和输入？已整理的清单不会改变。','Clear the selected photos and input? The current brief will remain intact.')))return;
+ $('chat').value=$('files').value='';imports.reset([]);remember();$('chat').focus()
 };
 $('inputPanel').onclose=()=>{
  $('fold').classList.toggle('modified',draft?.create===false);
@@ -98,42 +111,54 @@ $('inputPanel').onclose=()=>{
 };
 $('go').onclick=()=>{
  const text=$('chat').value,list=$('files').value;
- const result=arrange(list,text);
- if(!text.trim()||!result.length){
+ const attached=imports.files();
+ const result=arrange(briefIds(list,attached),text);
+ if(!text.trim()&&!attached.length||!result.length){
   $('inputError').textContent=t('请填写客户消息，包含照片编号和修改要求。','Enter at least one message with a photo ID and an edit request.');$('inputError').hidden=false;$('chat').focus();return
  }
+ if(!fresh&&text===chat&&list===files&&photos.length===attached.length&&photos.every((p,i)=>p===attached[i])){
+  draft=null;$('inputPanel').close();return
+ }
  if((edited||fresh&&!example)&&!confirm(t('整理后会替换当前清单及手动核对结果，继续吗？','Replace this brief and any manual reviews?')))return;
- load(list,text,example&&!fresh&&text===examples[active][2]&&list===examples[active][1],result);
+ load(list,text,!attached.length&&example&&!fresh&&text===examples[active][2]&&list===examples[active][1],result,attached);
  $('inputPanel').close();window.scrollTo(0,0)
 };
 function centerRow(){
  const rail=$('rows'),row=rail.querySelector('[aria-pressed=true]');
  if(row&&rail.clientWidth)rail.scrollLeft+=row.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-row.offsetWidth)/2
 }
+function cardStatus(row){
+ if(row.state!=='ready'||!photos.length)return '<span class="tag '+row.state+'">'+stages()[row.state]+'</span>';
+ const ready=photoPlan(row).exportable;
+ return '<span class="tag '+(ready?'ready':'hold')+'">'+(ready?t('可出图','JPG ready'):t('仅清单','Notes only'))+'</span>'
+}
 function render(){
  const r=records[selected];ratio='';
  $('sheet-heading').textContent=example?examples[active][0]:t('修图交接单','Edit brief');
  $('sampleFlag').hidden=!example;
+ $('importBatch').title=photos.length?t('管理已导入照片','Manage imported photos'):t('选择一张或多张照片','Choose one or more photos');
  $('linecount').textContent=countLines(chat);
  $('tabs').innerHTML=Object.entries({all:t('全部','All'),hold:t('待确认','Pending'),ready:t('可交接','Ready'),off:t('不修改','No edits')}).map(([key,name])=>{
   const n=key==='all'?records.length:records.filter(t=>t.state===key).length;
+  if(key==='ready'&&photos.length)name=t('已明确','Clear');
   return '<button data-view="'+key+'" aria-pressed="'+(key===tab)+'" '+(!n?'disabled':'')+'>'+name+' <span>'+n+'</span></button>'
  }).join('');
  $('ask').hidden=pending().length<2;
  $('rows').innerHTML=grouping().map(t=>'<button class="card" data-no="'+records.indexOf(t)+'" aria-pressed="'+(t===r)+'">'+
-  (t.image!=null?thumb(t.image):'<span class="fileNo">'+number(records.indexOf(t))+'</span>')+
-  '<span class="fileMeta"><b>'+esc(t.id)+'</b><span class="tag '+t.state+'">'+stages()[t.state]+'</span></span></button>').join('');
+  (t.photo?'<img class="thumb" alt="" src="'+t.photo.thumb+'">':t.image!=null?thumb(t.image):'<span class="fileNo">'+number(records.indexOf(t))+'</span>')+
+  '<span class="fileMeta"><b>'+esc(t.id)+'</b>'+cardStatus(t)+'</span></button>').join('');
  centerRow();
- const hold=r.state==='hold',picture=r.image!=null;
- const crop=hold&&picture&&r.question===cropPrompt();
+ const hold=r.state==='hold',picture=r.image!=null||!!r.photo;
+ const crop=hold&&r.image!=null&&r.question===cropPrompt();
  const filters=picture&&(!hold||crop)?r.job.split(separator()).map(j=>grading[j]?.[0]).filter(Boolean):[];
  $('sheet').style.setProperty('--workGrade',filters.join(' ')||'none');
- $('scene').hidden=!picture;$('transcript').hidden=picture;$('zoomProof').hidden=!picture;
+ $('scene').hidden=r.image==null;$('transcript').hidden=picture;$('zoomProof').hidden=!picture;
  $('scene').dataset.img=picture?r.image:'';$('aspect').dataset.img=picture?r.image:'';
  $('scene').classList.toggle('cropped',!hold&&r.job.includes(t('裁成正方形','Square crop')));
  $('transcript').innerHTML='<h3>'+t('客户原话','Messages')+'</h3>'+quoteHTML(r.source);
- $('frameFile').textContent=r.id;$('imageState').textContent=picture?(filters.length||$('scene').classList.contains('cropped')?t('效果预览','Preview'):t('参考原片','Original')):'';
- $('stateFlag').className='tag '+r.state;$('stateFlag').textContent=stages()[r.state]+(r.manual?t(' · 已核对',' · Reviewed'):'');
+ $('frameFile').textContent=r.photo?.file.name||r.id;$('imageState').textContent=picture?(filters.length||$('scene').classList.contains('cropped')?t('效果预览','Preview'):t('参考原片','Original')):'';
+ showProof(r,!!photos.length,toast);
+ $('stateFlag').className='tag '+r.state;$('stateFlag').textContent=(photos.length&&r.state==='ready'?(photoPlan(r).exportable?t('可出图','JPG ready'):t('仅清单','Notes only')):stages()[r.state])+(r.manual?t(' · 已核对',' · Reviewed'):'');
  $('stamp').textContent=stamp(r.source.at(-1));
  $('instruction').textContent=hold?r.question:r.job;
  $('constraint').textContent=crop?t('点选构图看效果，收到客户回复后再确认。','Preview both crops. Confirm after the client replies.'):hold?t('这张照片暂不处理。收到回复后，请核对要求。','On hold. Review the request after the client replies.'):r.limit;
@@ -142,7 +167,7 @@ function render(){
  for(const b of $('aspect').children)b.setAttribute('aria-pressed','false');
  $('accept').disabled=crop;$('accept').textContent=crop?t('确认构图','Confirm crop'):t('核对回复','Review reply');
  $('manual').hidden=hold&&!crop;
- $('sources').open=!hold&&picture;
+ $('sources').open=!hold&&picture&&r.source.length>0;
  $('sourceCount').textContent=picture?t('客户原话 ','Messages · ')+r.source.length:t('修改记录','History');
  $('diffCount').textContent=r.changes.length?changes(r.changes.length):'';
  $('sources').hidden=!picture&&!r.changes.length;
@@ -194,8 +219,10 @@ $('accept').onclick=()=>{
 };
 function saveReview(i,fields){
  const r=records[i];
+ if(fields.id!==r.id||fields.job!==r.job||fields.limit!==r.limit||fields.state!==r.state)delete r.chosen;
  r.changes.push(t('人工核对 · ','Review · ')+r.id+' '+stages()[r.state]+' → '+fields.id+' '+stages()[fields.state]);
  Object.assign(r,fields,{manual:true});edited=true;
+ if(photos.length)linkFiles(records,photos);
  if(tab!=='all'&&!grouping().length)tab='all';
  const next=grouping().find(t=>t.state==='hold'&&t!==r);
  selected=records.indexOf(next|| (grouping().includes(r)?r:grouping()[0]));
@@ -206,6 +233,7 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest
 $('publish').onclick=()=>{
  $('deliverText').textContent=output();
  $('warning').textContent=(draft?t('有未整理的输入，以下为上次整理的清单。','Unprocessed changes. Showing the last brief. '):'')+(pending().length?t(pending().length+' 张待确认，已单独列出，暂不执行。','On hold pending confirmation · '+pending().length):t('已包含全部分组，未附原话记录。','All groups included. Original messages excluded.'));
+ bundle(records,photos);
  $('delivery').showModal()
 };
 $('query').onclick=()=>{const r=records[selected];copy(r.question===cropPrompt()?r.id+' '+r.question:r.question)};
@@ -238,6 +266,12 @@ $('copy').onclick=()=>copy(output());
 $('ask').onclick=()=>copy([...new Set(records.filter(t=>t.state==='hold').map(t=>t.question))].join('\n'));
 $('save').onclick=()=>{const blob=new Blob(['\ufeff'+output()],{type:'text/plain;charset=utf-8'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=t('FrameBrief-摄影交接单.txt','FrameBrief-brief.txt');link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};
 
+function currentRow(){return records[selected]}
+function focusRow(r){
+ selected=records.indexOf(r);
+ if(tab!=='all'&&tab!==r.state)tab='all';
+ render()
+}
 exampleLoad();
 
 const {layoutDesk,stopShow,replay}=(()=>{
@@ -246,7 +280,6 @@ const {layoutDesk,stopShow,replay}=(()=>{
  const reel=$('scrub'),curtain=$('curtain'),control=curtain.querySelector('input'),list=$('versions');
  const reduce=matchMedia('(prefers-reduced-motion:reduce)'), mobile=matchMedia('(max-width:780px),(max-aspect-ratio:9/11)');
  const clamp=(n,l,h)=>Math.min(h,Math.max(l,n)),mix=(a,b,t)=>a+(b-a)*t;
- const base={brightness:0,temp:0,mode:'color',square:false};
  const square={...base,square:true},cool={...square,temp:-1},bright={...cool,brightness:1},warm={...bright,temp:1};
  const makeDemo=()=>[
   {time:'07:32',title:t('原片','Original'),words:t('冈仁波齐，日出。','Sunrise over Mount Kailash.'),edit:base},
@@ -260,6 +293,7 @@ const {layoutDesk,stopShow,replay}=(()=>{
  let demo=makeDemo();
  const mountainURL=still.src;
  const credit=()=>t('冈仁波齐 · Weichao Deng','Mount Kailash · Weichao Deng');
+ let linked=null,savedCount=1;
  let versions=demo.slice(),current=0,opened='',fileURL='',timer=0,noticeTimer,zoom=false,panX=0,panY=0,focus=false,drag=null;
  let picking=false,comparison=false,ready=false,travel=0,interval=1,at=0,manual=false,prevY=-1,frame=0;
  let w=3840,h=2366,fit;
@@ -269,45 +303,8 @@ const {layoutDesk,stopShow,replay}=(()=>{
  };
  const hex=rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
  const selected=()=>versions[current];
- function crop(edit){
-  const side=Math.min(w,h);
-  return edit.square?[Math.round((w-side)*.5),Math.round((h-side)*.5),side,side]:[0,0,w,h]
- }
- function pixels(image,edit){
-  const d=image.data,light=Math.pow(2,edit.brightness*.32),rGain=light*(1+.13*edit.temp),bGain=light*(1-.18*edit.temp);
-  const spot=edit.mode==='spot',mono=edit.mode==='mono';
-  const [x,y,z]=edit.rgb||[0,0,0],dx=x-y,dy=z-y,len=Math.hypot(dx,dy)||1;
-  const sat=1-Math.min(x,y,z)/(Math.max(x,y,z)||1);
-  for(let i=0;i<d.length;i+=4){
-   const r=d[i],g=d[i+1],b=d[i+2],gray=r*.24+g*.66+b*.10;
-   let amount=mono?0:1;
-   if(spot){
-    const a=r-g,c=b-g,mag=Math.sqrt(a*a+c*c)||1;
-    const align=(a*dx+c*dy)/(len*mag);
-    const saturation=1-Math.min(r,g,b)/(Math.max(r,g,b)||1);
-    amount=clamp((align-.957)*30,0,1)*Math.min(1,mag/42)*clamp((saturation-sat+.27)*6,0,1)
-   }
-   d[i]=(gray+(r-gray)*amount)*rGain;
-   d[i+1]=(gray+(g-gray)*amount)*light;
-   d[i+2]=(gray+(b-gray)*amount)*bGain
-  }
- }
- function render(target,edit,full=false){
-  const [x,y,width,height]=crop(edit),k=full?1:Math.min(1,2160/Math.max(width,height));
-  target.width=Math.round(width*k);target.height=Math.round(height*k);
-  const ctx=target.getContext('2d',{willReadFrequently:true});
-  ctx.fillStyle='#080809';ctx.fillRect(0,0,target.width,target.height);
-  ctx.drawImage(still,x,y,width,height,0,0,target.width,target.height);
-  if(edit.mode==='color'&&!edit.brightness&&!edit.temp)return;
-  for(let top=0;top<target.height;top+=384){
-   const img=ctx.getImageData(0,top,target.width,Math.min(384,target.height-top));
-   pixels(img,edit);ctx.putImageData(img,0,top)
-  }
- }
- function describe(e){
-  return [e.mode==='mono'?t('黑白','B&W'):e.mode==='spot'?t('仅保留 ','Keep only colors near ')+hex(e.rgb)+t(' 相近颜色',''):t('彩色','Color'),e.temp>0?t('暖调','Warmer'):e.temp<0?t('冷调','Cooler'):t('原色温','Original temperature'),
-   e.brightness?t('曝光 ','Exposure ')+(e.brightness*.32).toFixed(2)+' EV':t('原曝光','Original exposure'),e.square?t('正方形裁切','Square crop'):t('保留原构图','Original framing')].join(' · ')
- }
+ const crop=edit=>cropArea(edit,w,h);
+ const render=(target,edit,full)=>renderPhoto(target,still,edit,full);
  function updateVersions(){
   list.replaceChildren(...versions.map((v,i)=>{
    const b=document.createElement('button'),time=document.createElement('time'),message=document.createElement('span'),dot=document.createElement('i');
@@ -342,7 +339,9 @@ const {layoutDesk,stopShow,replay}=(()=>{
   $('dimensions').textContent=width+' × '+height;
   $('undoCrop').hidden=!v.edit.square;
   $('negativeName').textContent=opened||credit();
-  $('restoreShot').hidden=!opened;
+  $('restoreShot').hidden=!opened||!!linked;
+  $('useVersion').hidden=!linked;
+  panel.querySelector('.import').hidden=!!linked;
   [...list.children].forEach((b,j)=>b.setAttribute('aria-current',j===i));
   const b=list.children[i];
   list.scrollTop+=b.getBoundingClientRect().top-list.getBoundingClientRect().top-(list.clientHeight-b.offsetHeight)/2;
@@ -577,20 +576,8 @@ const {layoutDesk,stopShow,replay}=(()=>{
    $('direction').value='';return
   }
   for(const p of parts){
-   const s=editPhrase(p).replace(/^直接给原片$/,'原片').replace(/^(请|把画面|帮我|再|改成|改为|稍微|整体|想要|给我)+/,'').replace(/(吧|就好|就行)$/,'');
-   if(/^(返回原片|原图|恢复原片|原片)$/.test(s)){Object.assign(edit,base);title=t('原片','Original')}
-   else if(/^(黑白|转黑白|转成黑白|黑白版|去色|黑白的)$/.test(s)){edit.mode='mono';edit.temp=0;title=t('黑白','B&W')}
-   else if(/^(保留|改回|恢复|还原|不要黑白，?)?彩色$|^不要黑白$/.test(s)){edit.mode='color';title=t('彩色','Color')}
-   else if(/^(调暖|暖|暖色|偏暖|温暖)(些|点|一点|一些)?$/.test(s)){edit.temp=1;title=t('暖调','Warmer')}
-   else if(/^(调冷|冷|冷色|偏冷)(些|点|一点|一些)?$/.test(s)){edit.temp=-1;title=t('冷调','Cooler')}
-   else if(/^(压暗|调暗|暗|降低曝光)(些|点|一点|一些)?$/.test(s)){edit.brightness=Math.max(-5,edit.brightness-1);title=t('压暗','Darker')}
-   else if(/^(提亮|调亮|亮|增加曝光)(些|点|一点|一些)?$/.test(s)){edit.brightness=Math.min(5,edit.brightness+1);title=t('提亮','Brighter')}
-   else if(/^(方形|正方形|1:1|裁方形|裁成方形|裁正方形|裁成正方形|裁方|方形裁切)$/.test(s)){edit.square=true;title=t('方形','Square')}
-   else if(/^(不裁|不裁了|不裁剪|不要裁|保留横版|原构图|保留原构图|取消裁切)$/.test(s)){edit.square=false;title=t('原构图','Uncropped')}
-   else if(/^(只留|保留|只保留)(红|蓝|绿|黄)色?$/.test(s)){
-    edit.rgb=({红:[200,10,5],蓝:[35,78,210],绿:[0,180,40],黄:[248,211,0]})[s.match(/[红蓝绿黄]/)[0]];
-    edit.mode='spot';edit.temp=0;title=t('局部留色','Spot color')
-   }else{note(t('这句还无法预览。试试“提亮一点，冷一点”，也可以点取色。','Unsupported edit. Try “brighter, cooler” or pick a color.'));return}
+   title=adjustPart(edit,p);
+   if(!title){note(t('这句还无法预览。试试“提亮一点，冷一点”，也可以点取色。','Unsupported edit. Try “brighter, cooler” or pick a color.'));return}
   }
   if(describe(edit)===describe(v)){note(t('当前版本已经是这个效果了','This edit is already applied.'));return}
   append(words,title,edit);$('direction').value=''
@@ -629,22 +616,60 @@ const {layoutDesk,stopShow,replay}=(()=>{
   $('savePhoto').disabled=false;
   updateVersions();display(0,true);layoutDesk()
  }
- async function useFile(file){
+ async function useFile(file,row=null){
   stopShow();
   if(file&&!/^image\/(jpeg|png|webp|avif)$/.test(file.type)){note(t('请使用 JPG、PNG、WebP 或 AVIF 照片','Choose a JPG, PNG, WebP or AVIF photo.'));return}
   const url=file?URL.createObjectURL(file):mountainURL;
   const image=new Image();image.src=url;
   try{await image.decode()}catch{if(file)URL.revokeObjectURL(url);note(t('这张照片无法读取，请换一张','Unable to read this photo. Try another file.'));return}
-  if((opened&&versions.length>1||!opened&&versions.length>demo.length)&&!confirm(t('更换照片会清除当前暗房修改记录。继续更换吗？','Replace this photo and discard its edit history?'))){
+  if((opened?versions.length>savedCount:versions.length>demo.length)&&!confirm(t('更换照片会清除当前暗房修改记录。继续更换吗？','Replace this photo and discard its edit history?'))){
    if(file)URL.revokeObjectURL(url);return
   }
   if(fileURL)URL.revokeObjectURL(fileURL);
   opened=file?.name||'';fileURL=file?url:'';
   versions=file?[{time:new Date().toTimeString().slice(0,5),title:t('原片','Original'),words:t('导入原片','Imported original'),edit:base}]:demo.slice();
-  ready=false;still.src=url;still.alt=opened||credit();
+  linked=null;current=0;ready=false;
+  let index=0;
+  if(row){
+   if(row.chosen){
+    versions=row.chosen.history.slice();index=row.chosen.index
+   }else if(photoPlan(row).exportable){
+    versions.push({time:versions[0].time,title:t('交接单','Brief'),words:row.job,edit:photoPlan(row).edit,parent:0});index=1
+   }
+   linked=row;
+   document.querySelector('.utility .wordmark').click()
+  }
+  savedCount=versions.length;
+  still.src=url;still.alt=opened||credit();
   await still.decode();loadPhoto();
-  go(0)
+  go(index)
  }
+ $('refine').onclick=()=>{
+  const row=currentRow();
+  if(row?.photo){
+   $('refine').disabled=true;
+   useFile(row.photo.file,row).catch(()=>toast(t('无法打开这张照片，请重新导入。','Could not open the photo. Import it again.'))).finally(()=>$('refine').disabled=false)
+  }
+ };
+ $('useVersion').onclick=()=>{
+  const r=linked;
+  if(!r||!records.includes(r)){
+   note(t('交接单已更换，请从交接台重新打开照片。','Brief changed. Reopen the photo from Briefs.'));return
+  }
+  if(!current||describe(selected().edit)===describe(base)){note(t('当前是原片。请选择修改后的版本。','Select an edited version first.'));return}
+  const edit=selected().edit;
+  const limit=r.limit||'';
+  const conflict=edit.square&&/不裁切|keep original framing/i.test(limit)||
+   edit.mode!=='color'&&/保留彩色|keep in color/i.test(limit)||
+   edit.brightness&&/原曝光|original exposure/i.test(limit)||edit.temp&&/原色温|original color temperature/i.test(limit);
+  if(conflict){note(t('与保留项冲突，请先回交接台核对。','Conflicts with the brief. Review constraints first.'));return}
+  r.changes.push(t('暗房选定 V','Darkroom · V')+number(current)+' · '+describe(edit));
+  r.chosen={edit,index:current,history:versions.slice()};
+  r.manual=true;r.job=describe(edit);r.state='ready';r.question='';
+  edited=true;linked=null;savedCount=versions.length;
+  $('useVersion').hidden=true;panel.querySelector('.import').hidden=false;$('restoreShot').hidden=false;
+  focusRow(r);document.querySelector('.navOpen').click()
+ };
  for(const b of document.querySelectorAll('.import'))b.onclick=()=>$('importFile').click();
  $('importFile').onchange=e=>{if(e.target.files[0])useFile(e.target.files[0]);e.target.value=''};
  $('restoreShot').onclick=()=>useFile(null);
@@ -656,8 +681,14 @@ const {layoutDesk,stopShow,replay}=(()=>{
  document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('fileDrop').hidden=true});
  document.addEventListener('drop',e=>{
   e.preventDefault();
+  const dropped=Array.from(e.dataTransfer.files);
+  if(!dropped.length)return;
+  if(document.body.classList.contains('editing')){
+   if(!document.querySelector('dialog[open]')||$('inputPanel').open)imports.add(dropped);
+   return
+  }
   if($('fileDrop').hidden)return;
-  $('fileDrop').hidden=true;if(e.dataTransfer.files.length)useFile(e.dataTransfer.files[0])
+  $('fileDrop').hidden=true;useFile(dropped[0])
  });
  updateVersions();display(0,true);layoutDesk();
  if(still.complete&&still.naturalWidth)loadPhoto();
@@ -970,8 +1001,9 @@ const baseChats=()=>originals[+en];
    files=examples[active][1];
    chat=examples[active][2]
   }
-  const translated=arrange(files,chat);
-  records=translated.map((r,i)=>records[i]?.manual?records[i]:r);
+  const translated=arrange(briefIds(files,photos),chat);
+  records=translated.map((r,i)=>records[i]?.manual?records[i]:Object.assign(records[i]||{},r));
+  for(const r of records)if(r.chosen)r.job=describe(r.chosen.edit);
   linkPhotos();galleries();
   if(!grouping().length)tab='all';
   if(!grouping().includes(records[selected]))selected=records.indexOf(grouping()[0]);

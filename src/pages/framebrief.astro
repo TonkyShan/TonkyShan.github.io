@@ -10,9 +10,9 @@ import '../framebrief/framebrief.css';
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5" />
-  <meta name="description" content="在浏览器里试调照片，回看每次修改。按照片编号整理中英文修图反馈，核对后导出交接单。照片和消息仅在本机处理。" />
+  <meta name="description" content="在浏览器里试调照片，回看每次修改。按文件名匹配中英文反馈，预览并批量导出 JPG 和交接清单。照片和消息仅在本机处理。" />
   <meta property="og:title" content="FrameBrief · Photo edits with a memory" />
-  <meta property="og:description" content="Mix the framing from one version with the color from another. Edit locally and export a JPG or a photo brief." />
+  <meta property="og:description" content="Mix framing and color across versions. Match feedback to your photos and export edited JPGs locally." />
   <meta property="og:image" content="https://tonkyshan.cn/framebrief/kailash.jpg" />
   <meta property="og:image:alt" content="First light on Mount Kailash, photographed by Weichao Deng" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -56,7 +56,7 @@ import '../framebrief/framebrief.css';
     </div>
    </div>
    <section id="decisions" aria-label="暗房修改历史">
-    <div class="darkTitle"><h2>修改记录</h2><button id="restoreShot" hidden>返回样片</button><button class="import">换照片 ↗</button></div>
+    <div class="darkTitle"><h2>修改记录</h2><button id="useVersion" hidden>用此版 ↗</button><button id="restoreShot" hidden>返回样片</button><button class="import">换照片 ↗</button></div>
     <div id="versions" role="group" aria-label="选择版本"></div>
     <form id="gradeForm">
      <div class="adjustRow"><input id="direction" placeholder="例如，提亮一点，冷一点" aria-label="修改要求" autocomplete="off" maxlength="80" required><button aria-label="添加版本"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
@@ -152,17 +152,21 @@ import '../framebrief/framebrief.css';
   <button class="language" lang="en">EN</button>
   <button id="about" aria-label="使用说明" title="使用说明"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.4 1-2 1.2-2 2.5m0 3v.1"/></svg></button>
   <button id="newBrief"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>新建<span>交接单</span></button>
-  <button id="publish" class="paper"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出<span>清单</span></button>
+  <button id="publish" class="paper"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出<span>文件</span></button>
  </nav>
  <section id="sheet" aria-labelledby="sheet-heading">
   <header class="projectHead">
    <button id="projects" title="切换示例"><span id="sheet-heading"></span><svg class="ico" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
    <span id="sampleFlag">示例</span><span class="spacer"></span>
+   <input type="file" id="batchPicker" multiple accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+   <button id="importBatch"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>导入照片</button>
    <button id="fold"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>客户消息<span id="linecount"></span></button>
   </header>
   <div class="workGrid">
    <div id="workImage">
     <div id="scene"><div class="photo"></div><div id="matte"></div></div>
+    <canvas id="localProof" hidden></canvas>
+    <button id="originalView" hidden aria-pressed="false">看原片</button>
     <div id="transcript" hidden></div>
     <div class="shotCaption"><span id="frameFile"></span><span id="imageState"></span><span class="spacer"></span>
      <button id="zoomProof" aria-label="放大查看构图" title="放大查看构图"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
@@ -172,6 +176,10 @@ import '../framebrief/framebrief.css';
     <div class="detailLine"><span id="stateFlag"></span><span id="stamp"></span><span class="spacer"></span><button id="manual" class="review">手动核对</button></div>
     <h2 id="instruction"></h2>
     <p id="constraint"></p>
+    <div id="photoActions" hidden>
+     <p id="photoNote"></p>
+     <div id="localActions"><button id="refine" class="paper">去暗房微调</button><button id="singleJpg">下载 JPG ↓</button></div>
+    </div>
     <div id="aspect" role="group" aria-label="预览构图">
      <button data-ratio="wide" aria-pressed="false"><span class="mock"><span class="photo"></span></span>横版</button>
      <button data-ratio="square" aria-pressed="false"><span class="mock"><span class="photo"></span></span>方形</button>
@@ -199,18 +207,29 @@ import '../framebrief/framebrief.css';
 <dialog id="library"><div class="dialogTop"><h2>选择示例</h2><button data-close aria-label="关闭">×</button></div><div id="cases"></div></dialog>
 <dialog id="inputPanel">
  <div class="dialogTop"><h2 id="inputTitle">客户消息</h2><button data-close aria-label="关闭">×</button></div>
- <p>只粘贴脱敏后的客户原话，每条消息一行。</p>
+ <div class="attachLine">
+  <button id="choosePhotos"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>添加照片</button>
+  <span id="photoCount" role="status"></span>
+ </div>
+ <div id="fileList" hidden></div>
+ <small id="fileProblem" role="alert" hidden></small>
+ <p id="importHint">只粘贴脱敏后的客户原话，每条消息一行。</p>
  <label for="chat">对话原文 <span id="draftCount"></span></label>
- <textarea id="chat" autocomplete="off" spellcheck="false" rows="8" placeholder="例如&#10;10:05 C108 提亮一点。&#10;10:08 C108 保留横版。"></textarea>
- <label for="files">照片编号 <small>选填</small></label>
+ <textarea id="chat" autocomplete="off" spellcheck="false" rows="5" placeholder="例如&#10;10:05 C108 提亮一点。&#10;10:08 C108 保留横版。"></textarea>
+ <label for="files" id="filesTitle">照片编号 <small>选填</small></label>
  <textarea id="files" autocomplete="off" spellcheck="false" rows="2" placeholder="用空格或顿号分隔，如 A/0017、B/0017"></textarea>
  <div id="inputError" role="alert" hidden></div>
  <div class="bar"><button id="reset">清空输入</button><button id="go" class="paper">整理交接单 →</button></div>
  <small>仅在本机处理，刷新前请导出。</small>
 </dialog>
 <dialog id="delivery">
- <div class="dialogTop"><h2>导出交接单</h2><button data-close aria-label="关闭">×</button></div>
+ <div class="dialogTop"><h2>导出文件</h2><button data-close aria-label="关闭">×</button></div>
  <p id="warning"></p>
+ <section id="bundle" hidden>
+  <button id="saveBatch" class="paper"></button>
+  <small id="zipStatus" role="status"></small>
+  <details id="skipped"><summary></summary><ul></ul></details>
+ </section>
  <pre id="deliverText"></pre>
  <div class="bar"><button id="copy">复制清单</button><button id="save" class="paper">下载 TXT ↓</button></div>
 </dialog>
@@ -219,8 +238,8 @@ import '../framebrief/framebrief.css';
  <h3>暗房</h3><p>打开 JPG、PNG、WebP 或 AVIF 照片，输入“提亮一点，冷一点”或“裁成方形”。还可以调暗、调暖、转黑白、恢复彩色、取消裁切或点选取色。只支持这些基础调整，不会自动去人或磨皮。</p>
  <p>点选版本可回看。试试“还是第一版”，再输入“颜色用第三版”，或点「组合版本」。导出 JPG 和清单时以选中版本为准。</p>
  <h3>样片</h3><p>点击客户原话，查看当时的要求。按住照片可放大。海岸去路人的效果由预制的 AI 局部补图演示。样片中的客户对话均为虚构。</p>
- <h3>交接台</h3><p>从「新建」开始，按时间顺序粘贴脱敏的中英文消息，每条带照片编号。重名时请带上目录，跨天时请带上日期。只有样片自带配图，你自己的交接单按文件名关联原话。</p>
- <p>点击文件看记录，优先处理待确认的问题。客户答复后再确认，其他改动用「手动核对」。导出包含全部分组，待确认的照片暂不执行。</p>
+ <h3>交接台</h3><p>导入一组照片，按时间顺序粘贴脱敏的中英文反馈。每条带文件名，或用“全部提亮”调整整组。可省略扩展名，重名时请写全名。也可以只整理文字。</p>
+ <p>点选照片核对原片和效果，也可以去暗房微调，再点「用此版」带回交接台。TXT 含全部分组。ZIP 只收录匹配成功且能完成调整的 JPG，待确认、已取消、仅预览和需人工处理的项目会跳过。</p>
  <p>本地按短语和规则判断，不能理解所有口语，请检查原话。刷新后不保留输入和修改。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
@@ -258,13 +277,13 @@ import '../framebrief/framebrief.css';
 </dialog>
 </div></main>
 <div class="tail">
-  <p>点选原话回看修改，按住照片放大。交接台导出文字清单。</p>
+  <p>点选原话回看修改，按住照片放大。到交接台批量调整自己的照片。</p>
   <details class="credits"><summary>摄影作品与来源</summary>
     <p><a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/a-snow-covered-mountain-with-a-sky-background-_KC8fuoY5LQ">Weichao Deng ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/a-car-and-person-on-a-beach-bD3tZTAOQmA">Clay LeConey ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/brown-rocky-mountain-under-blue-sky-during-daytime-6bav58U0kIU">Stefano Bazzoli ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/a-red-car-parked-in-a-garage-next-to-another-car-MNoJjQCJS6w">FUTC ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/brown-and-white-ocean-waves-7rsEDJZuxTc">João Melo ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/worms-eye-view-photography-of-concrete-building-mQiZnKwGXW0">Kimon Maritz ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/mount-kailash-in-tibet-jjr93dEketA">Raimond Klavins ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/snow-capped-mountain-peak-with-prayer-flags-in-foreground-pLf3FSwYRNg">jony Y ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/snow-covered-mountain-under-cloudy-sky-during-daytime-V1yD4Uq_Y3g">Raimond Klavins ↗</a></p>
     <p>实拍作品来自 <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash ↗</a>，对话为虚构示例。海滩样片使用预制的 AI 局部补图演示去除跑者。</p>
   </details>
   <div class="finish"><svg viewBox="0 0 32 32"><rect x="7" y="14" width="18" height="15" rx="4"/><path d="M10 14V9a6 6 0 0 1 12 0v5m-6 6v3"/></svg>
-    <h2>轮到你的照片了。</h2><p>粘贴脱敏后的客户反馈，按文件名整理。<br>消息仅在本机处理，请在离开前导出。</p>
+    <h2>轮到你的照片了。</h2><p>导入一组照片，按文件名匹配客户反馈。<br>消息仅在本机处理，请在离开前导出。</p>
     <a href="#workspace" class="open">打开交接台</a>
   </div>
 </div>

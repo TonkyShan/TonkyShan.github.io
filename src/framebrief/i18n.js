@@ -3,6 +3,7 @@ export let en=false;
 export function setLanguage(lang){en=lang==='en'}
 export const t=(zh,english)=>en?english:zh;
 const copy={
+ 导入照片:'Import',添加照片:'Add photos',文件:'files',导出文件:'Export files',看原片:'Original',去暗房微调:'Refine in darkroom','下载 JPG ↓':'Save JPG ↓','用此版 ↗':'Use version ↗',
  '返回 ShanTianQi 博客':'Back to ShanTianQi',概览:'Overview',暗房:'Darkroom',样片:'Examples',使用说明:'Guide',交接台:'Briefs',
  '41 秒演示':'Walkthrough',关闭演示:'Close video',带字幕的无声演示:'Captioned walkthrough','FrameBrief · 数码暗房':'FrameBrief · Digital darkroom',
  '冈仁波齐日出，摄影 Weichao Deng':'Sunrise over Mount Kailash by Weichao Deng',原片:'Original','左右拖动，左侧原片，右侧效果':'Slide to compare. Original on the left, edit on the right.',
@@ -29,13 +30,13 @@ const copy={
  '打开 JPG、PNG、WebP 或 AVIF 照片，输入“提亮一点，冷一点”或“裁成方形”。还可以调暗、调暖、转黑白、恢复彩色、取消裁切或点选取色。只支持这些基础调整，不会自动去人或磨皮。':'Open a JPG, PNG, WebP or AVIF and try “brighter, cooler” or “crop square”. You can also darken, warm, switch to black and white, restore color, uncrop or pick a color. Removing people and smoothing skin are outside these basic edits.',
  '点选版本可回看。试试“还是第一版”，再输入“颜色用第三版”，或点「组合版本」。导出 JPG 和清单时以选中版本为准。':'Select a version to revisit it. Try “Go back to version one” and then “Keep the color from V03”, or use Mix versions. JPG and notes export the selected version.',
  '点击客户原话，查看当时的要求。按住照片可放大。海岸去路人的效果由预制的 AI 局部补图演示。样片中的客户对话均为虚构。':'Select a message to replay an edit. Hold the photo to zoom in. The beach example uses a prepared AI fill to remove the runner. All sample messages are fictional.',
- '从「新建」开始，按时间顺序粘贴脱敏的中英文消息，每条带照片编号。重名时请带上目录，跨天时请带上日期。只有样片自带配图，你自己的交接单按文件名关联原话。':'Choose New and paste anonymized English or Chinese messages in order, including photo IDs. Add folder names for duplicates and dates for different days. Only examples include images. Your briefs match messages to filenames.',
- '点击文件看记录，优先处理待确认的问题。客户答复后再确认，其他改动用「手动核对」。导出包含全部分组，待确认的照片暂不执行。':'Select a file and check open questions first. Confirm after the client replies, or choose Edit. The export includes every group. Leave pending photos on hold.',
+ '导入一组照片，按时间顺序粘贴脱敏的中英文反馈。每条带文件名，或用“全部提亮”调整整组。可省略扩展名，重名时请写全名。也可以只整理文字。':'Import photos and paste anonymized feedback in order. Include one filename per line, or try “All photos brighter”. Use the extension for duplicate names. Text-only briefs work too.',
+ '点选照片核对原片和效果，也可以去暗房微调，再点「用此版」带回交接台。TXT 含全部分组。ZIP 只收录匹配成功且能完成调整的 JPG，待确认、已取消、仅预览和需人工处理的项目会跳过。':'Compare edits with the original. Refine in the darkroom and choose Use version to bring it back. TXT includes all groups. The JPG archive skips pending, cancelled, preview-only, unmatched and unsupported work.',
  '本地按短语和规则判断，不能理解所有口语，请检查原话。刷新后不保留输入和修改。':'Local rules recognize common phrases. Check the original messages before delivery. Refreshing clears your edits.',
  人工核对:'Review',文件名:'Filename',处理状态:'Status','待确认 · 暂停':'Pending · On hold',可交接:'Ready','保留 / 取消':'No edits',确认后的操作:'Confirmed edits',底片版本和保留项:'Base version and constraints',需要问客户的问题:'Question for the client',保存核对结果:'Save review',
- '点选原话回看修改，按住照片放大。交接台导出文字清单。':'Select a message to replay the edit. Hold to zoom. Export text briefs under Briefs.',摄影作品与来源:'Photography and credits',
+ '点选原话回看修改，按住照片放大。到交接台批量调整自己的照片。':'Select a message to replay the edit. Hold to zoom. Batch edit your own photos in Briefs.',摄影作品与来源:'Photography and credits',
  '实拍作品来自':'Photos from','，对话为虚构示例。海滩样片使用预制的 AI 局部补图演示去除跑者。':'. Messages are fictional. The beach example uses a prepared AI fill to remove the runner.',
- '轮到你的照片了。':'Your photos, your call.','粘贴脱敏后的客户反馈，按文件名整理。':'Organize anonymized feedback by filename.','消息仅在本机处理，请在离开前导出。':'Messages stay on your device. Export before leaving.',打开交接台:'Open briefs','返回概览 ↑':'Back to top ↑'
+ '轮到你的照片了。':'Your photos, your call.','导入一组照片，按文件名匹配客户反馈。':'Import your photos and match feedback by filename.','消息仅在本机处理，请在离开前导出。':'Messages stay on your device. Export before leaving.',打开交接台:'Open briefs','返回概览 ↑':'Back to top ↑'
 };
 export function setupLanguage(){
  const attrs=['aria-label','title','alt','placeholder'];

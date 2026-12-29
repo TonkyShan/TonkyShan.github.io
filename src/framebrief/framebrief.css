@@ -630,3 +630,62 @@ html:lang(en) .modes button{padding-inline:12px}
  html:lang(en) #shortcuts{font-size:12px;gap:8px}
 }
 html:lang(en) #newBrief span,html:lang(en) #publish span{margin-left:-3px}
+
+/* Local photos and export */
+#importBatch,#choosePhotos,#stage #useVersion{color:var(--amber);font-size:14px}
+#importBatch .ico,#choosePhotos .ico{width:18px;height:18px}
+#stage #useVersion{margin-left:auto}
+#localProof{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#workImage:has(#localProof:not([hidden])){background:#09090a}
+#originalView{position:absolute;top:14px;left:14px;min-height:32px;color:white;background:#111a;backdrop-filter:blur(12px);padding:0 14px;border-radius:20px;font-size:13px}
+#originalView[aria-pressed=true]{background:#fff;color:#111}
+#imageState{flex-shrink:0}
+#frameFile{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#photoNote{margin-top:12px;color:var(--amber);font-size:13px}
+#localActions,.attachLine{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#localActions{margin-top:18px}
+#singleJpg{font-size:13px;color:#dedee3}
+#rows img{object-fit:cover}
+.attachLine{justify-content:space-between;margin-top:15px}
+#photoCount,#fileList,#bundle{font-size:13px;color:#bbbcc2}
+#fileList{display:grid;gap:6px;max-height:134px;overflow-y:auto;margin:8px 0}
+#fileList>div{display:flex;align-items:center;gap:10px;background:#ffffff08;border-radius:6px;padding:3px 8px}
+#fileList img{width:42px;height:32px;object-fit:cover;border-radius:3px}
+#fileList button:first-of-type{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;text-align:left;color:#f5f5f7;flex:1}
+#fileList button:last-child{width:32px;font-size:20px;flex:none}
+#inputPanel #fileProblem,#zipStatus.problem{color:var(--amber)}
+#inputPanel #importHint{font-size:13px;line-height:1.55;margin-bottom:0}
+#inputPanel small{font-size:12px}
+#inputPanel #chat{min-height:116px}
+#inputPanel .bar{margin-top:14px}
+#bundle{padding-top:4px;margin-top:8px}
+#bundle #saveBatch{width:100%;font-size:14px}
+#bundle summary{cursor:pointer;color:var(--amber)}
+#skipped ul{padding-left:15px;overflow-wrap:anywhere;max-height:130px;overflow:auto}
+#delivery:has(#bundle:not([hidden])) #deliverText{max-height:31dvh}
+#delivery button:disabled,#inputPanel button:disabled,#singleJpg:disabled{opacity:.45;cursor:wait}
+#refine{font-size:14px}
+@media(max-width:600px){
+ #sheet .projectHead{gap:12px}
+ #importBatch{font-size:13px}
+ #sampleFlag{font-size:10px}
+ #sheet #projects{font-size:18px;min-width:0}
+ #sheet-heading{overflow:hidden;text-overflow:ellipsis}
+ .projectHead .spacer{min-width:0}
+ #originalView{top:10px;left:10px;font-size:12px}
+ #localActions{gap:15px;margin-top:12px}
+}
+@media(max-width:420px){
+ #sheet .projectHead{gap:8px}
+ #importBatch .ico,#fold .ico{display:none}
+ #sheet #projects{font-size:16px}
+ #refine{font-size:13px}
+}
+
+@media(max-width:370px){
+ html:lang(en) #sheet #projects{font-size:15px;gap:2px}
+ html:lang(en) #sheet .projectHead{gap:6px}
+ html:lang(en) #sheet .projectHead :is(#fold,#importBatch){font-size:12px}
+ html:lang(en) #sheet #sampleFlag{position:absolute;z-index:1;background:#0008;color:white;top:60px;right:10px;pointer-events:none}
+ html:lang(en) #sheet{position:relative}
+}
