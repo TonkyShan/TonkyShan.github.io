@@ -1,3 +1,6 @@
+import {retouch} from './retouch.js';
+import {projects} from './projects.js';
+import {shareProof} from './share.js';
 import { arrange } from './parser.js';
 import {photoKeys,linkFiles,photoPlan} from './batch.js';
 import {attachments,showProof,bundle} from './brief-photos.js';
@@ -274,7 +277,7 @@ function focusRow(r){
 }
 exampleLoad();
 
-const {layoutDesk,stopShow,replay}=(()=>{
+const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
  const stage=$('stage'),home=$('home'),wall=$('wall'),plate=$('plate'),look=$('look'),still=$('still');
  const intro=stage.querySelector('.coverTitle'),panel=$('decisions'),rack=stage.querySelector('.rack');
  const reel=$('scrub'),curtain=$('curtain'),control=curtain.querySelector('input'),list=$('versions');
@@ -293,7 +296,7 @@ const {layoutDesk,stopShow,replay}=(()=>{
  let demo=makeDemo();
  const mountainURL=still.src;
  const credit=()=>t('冈仁波齐 · Weichao Deng','Mount Kailash · Weichao Deng');
- let linked=null,savedCount=1;
+ let linked=null,savedCount=1,sourceFile=null;
  let versions=demo.slice(),current=0,opened='',fileURL='',timer=0,noticeTimer,zoom=false,panX=0,panY=0,focus=false,drag=null;
  let picking=false,comparison=false,ready=false,travel=0,interval=1,at=0,manual=false,prevY=-1,frame=0;
  let w=3840,h=2366,fit;
@@ -577,6 +580,9 @@ const {layoutDesk,stopShow,replay}=(()=>{
   }
   for(const p of parts){
    title=adjustPart(edit,p);
+   if(!title&&/去掉|去除|消除|换背景|局部|remove |background|retouch|heal/i.test(p)){
+    note(t('请点「局部修图」，在照片上涂抹选区。','Open Retouch and brush the area on your photo.'));return
+   }
    if(!title){note(t('这句还无法预览。试试“提亮一点，冷一点”，也可以点取色。','Unsupported edit. Try “brighter, cooler” or pick a color.'));return}
   }
   if(describe(edit)===describe(v)){note(t('当前版本已经是这个效果了','This edit is already applied.'));return}
@@ -592,6 +598,18 @@ const {layoutDesk,stopShow,replay}=(()=>{
   a.download=name+extension;
   a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
  }
+ $('retouch').onclick=()=>{
+  if(!ready)return;
+  stopShow();setPicker(false);
+  retouch(still,selected().edit,(title,edit)=>append(title,title,edit))
+ };
+ $('sharePhoto').onclick=()=>{
+  if(!ready)return;
+  stopShow();
+  const canvas=document.createElement('canvas');
+  render(canvas,selected().edit);shareProof(canvas,copy);canvas.width=0
+ };
+ $('shareRow').onclick=()=>shareProof($('localProof'),copy);
  $('savePhoto').onclick=()=>{
   if(!ready)return;
   stopShow();
@@ -626,7 +644,7 @@ const {layoutDesk,stopShow,replay}=(()=>{
    if(file)URL.revokeObjectURL(url);return
   }
   if(fileURL)URL.revokeObjectURL(fileURL);
-  opened=file?.name||'';fileURL=file?url:'';
+  sourceFile=file;opened=file?.name||'';fileURL=file?url:'';
   versions=file?[{time:new Date().toTimeString().slice(0,5),title:t('原片','Original'),words:t('导入原片','Imported original'),edit:base}]:demo.slice();
   linked=null;current=0;ready=false;
   let index=0;
@@ -675,6 +693,7 @@ const {layoutDesk,stopShow,replay}=(()=>{
  $('restoreShot').onclick=()=>useFile(null);
  document.addEventListener('dragover',e=>{
   if(!e.dataTransfer.types.includes('Files'))return;
+  if(document.querySelector('dialog[open]')){e.preventDefault();return}
   e.preventDefault();
   if(document.body.classList.contains('overview')&&!focus)$('fileDrop').hidden=false
  });
@@ -708,7 +727,22 @@ const {layoutDesk,stopShow,replay}=(()=>{
   updateVersions();display(i,true);layoutDesk();
   if(at===1&&document.body.classList.contains('overview')&&scrollY<=home.offsetHeight-stage.offsetHeight)jump(i)
  });
- return {layoutDesk,stopShow,replay}
+ function captureDesk(){
+  return {sourceFile,versions,current,link:records.indexOf(linked),direction:$('direction').value}
+ }
+ async function resumeDesk(data){
+  const file=data.sourceFile,url=file?URL.createObjectURL(file):mountainURL;
+  const img=new Image();img.src=url;
+  try{await img.decode()}catch(e){if(file)URL.revokeObjectURL(url);throw e}
+  stopShow();setCompare(false);setPicker(false);setZoom(false);
+  if(fileURL)URL.revokeObjectURL(fileURL);
+  sourceFile=file;opened=file?.name||'';fileURL=file?url:'';
+  versions=data.versions;savedCount=versions.length;linked=records[data.link]||null;
+  $('direction').value=data.direction;
+  current=0;ready=false;still.src=url;
+  await still.decode();loadPhoto();go(data.current)
+ }
+ return {layoutDesk,stopShow,replay,captureDesk,resumeDesk}
 })();
 
 (()=>{
@@ -1012,6 +1046,21 @@ const baseChats=()=>originals[+en];
   scene(sample);
   if(position>=0)moment(position)
  });
+ projects(()=>({
+  active,records,selected,tab,edited,example,chat,files,draft,photos,desk:captureDesk(),workspace:!overview()
+ }),async data=>{
+  if(!data?.desk)throw Error('Missing project');
+  if(!overview())route('#home');
+  ({active,records,selected,tab,edited,example,chat,files,draft,photos}=data);
+  sample=active;linkPhotos();render();
+  $('inputPanel').onclose();
+  experiment.hidden=true;
+  await resumeDesk(data.desk);
+  const url=new URL(location.href);url.hash=data.workspace?'workspace':'home';
+  history.replaceState(null,'',url);
+  if(data.workspace)route('#workspace');
+  else scene(sample)
+ },stopShow);
  history.scrollRestoration='manual';
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');

@@ -1,3 +1,4 @@
+import {composite,layerTitle,surface} from './layers.js';
 import {t} from './i18n.js';
 import {editPhrase} from './edits.js';
 
@@ -32,21 +33,30 @@ export function renderPhoto(target,still,edit,full=false){
   target.width=Math.round(width*k);target.height=Math.round(height*k);
   const ctx=target.getContext('2d',{willReadFrequently:true});
   ctx.fillStyle='#080809';ctx.fillRect(0,0,target.width,target.height);
-  ctx.drawImage(still,x,y,width,height,0,0,target.width,target.height);
-  if(edit.mode==='color'&&!edit.brightness&&!edit.temp)return;
-  for(let top=0;top<target.height;top+=384){
-   const img=ctx.getImageData(0,top,target.width,Math.min(384,target.height-top));
-   pixels(img,edit);ctx.putImageData(img,0,top)
+  if(edit.square&&edit.layers?.some(l=>l.rect[2]!==width||l.rect[3]!==height)){
+   const whole=surface(1,1);
+   renderPhoto(whole,still,{...edit,square:false},full);
+   const sx=whole.width/still.naturalWidth,sy=whole.height/still.naturalHeight;
+   ctx.drawImage(whole,x*sx,y*sy,width*sx,height*sy,0,0,target.width,target.height);
+   whole.width=0;return
   }
+  ctx.drawImage(still,x,y,width,height,0,0,target.width,target.height);
+  if(edit.mode!=='color'||edit.brightness||edit.temp){
+   for(let top=0;top<target.height;top+=384){
+    const img=ctx.getImageData(0,top,target.width,Math.min(384,target.height-top));
+    pixels(img,edit);ctx.putImageData(img,0,top)
+   }
+  }
+  for(const layer of edit.layers||[])composite(ctx,layer,[x,y,width,height])
  }
 export function describe(e){
   return [e.mode==='mono'?t('黑白','B&W'):e.mode==='spot'?t('仅保留 ','Keep only colors near ')+hex(e.rgb)+t(' 相近颜色',''):t('彩色','Color'),e.temp>0?t('暖调','Warmer'):e.temp<0?t('冷调','Cooler'):t('原色温','Original temperature'),
-   e.brightness?t('曝光 ','Exposure ')+(e.brightness*.32).toFixed(2)+' EV':t('原曝光','Original exposure'),e.square?t('正方形裁切','Square crop'):t('保留原构图','Original framing')].join(' · ')
+   e.brightness?t('曝光 ','Exposure ')+(e.brightness*.32).toFixed(2)+' EV':t('原曝光','Original exposure'),e.square?t('正方形裁切','Square crop'):t('保留原构图','Original framing'),...(e.layers||[]).map(layerTitle)].join(' · ')
  }
 
 export function adjustPart(edit,p){
    const s=editPhrase(p).replace(/^直接给原片$/,'原片').replace(/^(请|把画面|帮我|再|改成|改为|稍微|整体|想要|给我)+/,'').replace(/(吧|就好|就行)$/,'');
-   if(/^(返回原片|原图|恢复原片|原片)$/.test(s)){Object.assign(edit,base);return t('原片','Original')}
+   if(/^(返回原片|原图|恢复原片|原片)$/.test(s)){Object.assign(edit,base);delete edit.layers;return t('原片','Original')}
    else if(/^(黑白|转黑白|转成黑白|黑白版|去色|黑白的)$/.test(s)){edit.mode='mono';edit.temp=0;return t('黑白','B&W')}
    else if(/^(保留|改回|恢复|还原|不要黑白，?)?彩色$|^不要黑白$/.test(s)){edit.mode='color';return t('彩色','Color')}
    else if(/^(调暖|暖|暖色|偏暖|温暖)(些|点|一点|一些)?$/.test(s)){edit.temp=1;return t('暖调','Warmer')}

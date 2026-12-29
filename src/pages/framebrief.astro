@@ -7,7 +7,7 @@ import '../framebrief/framebrief.css';
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; worker-src 'self'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5" />
   <meta name="description" content="在浏览器里试调照片，回看每次修改。按文件名匹配中英文反馈，预览并批量导出 JPG 和交接清单。照片和消息仅在本机处理。" />
@@ -28,7 +28,7 @@ import '../framebrief/framebrief.css';
 <header class="global">
   <div class="rail">
     <a class="author" href="/" aria-label="返回 ShanTianQi 博客"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg><span>ShanTianQi</span></a>
-    <nav><a href="#home" class="topLink">概览</a><button class="deskLink">暗房</button><a href="#story" class="storyLink">样片</a><button id="guide">使用说明</button><button class="language" lang="en">EN</button><a href="#workspace" class="navOpen">交接台 <svg viewBox="0 0 16 16"><path d="M3 13 13 3M3 3h10v10"/></svg></a></nav>
+    <nav><a href="#home" class="topLink">概览</a><button class="deskLink">暗房</button><a href="#story" class="storyLink">样片</a><button id="guide">使用说明</button><button class="localProjects">项目</button><button class="language" lang="en">EN</button><a href="#workspace" class="navOpen">交接台 <svg viewBox="0 0 16 16"><path d="M3 13 13 3M3 3h10v10"/></svg></a></nav>
   </div>
 </header>
 <dialog id="movie" aria-label="41 秒演示"><button id="closeMovie" aria-label="关闭演示">×</button><video playsinline muted controls preload="none" aria-label="带字幕的无声演示"></video></dialog>
@@ -48,6 +48,7 @@ import '../framebrief/framebrief.css';
     <div class="rack" aria-label="查看照片">
      <div class="photoName"><span id="negativeName"></span><small id="dimensions"></small></div>
      <div class="rackButtons">
+      <button id="retouch"><svg viewBox="0 0 24 24"><path d="m13 14 8-10c1-1-1-3-2-2L9 10m4 4-4-4C3 10 6 17 2 20c6 1 11-1 11-6Z"/></svg>局部修图</button>
       <button id="eye" title="从照片取色，只保留相近的颜色" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m14 8 5-5a2 2 0 0 1 3 3l-5 5M11 6l7 7m-5-5L4 17l-1 4 4-1 9-9"/></svg>取色</button>
       <button id="sideBySide" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/></svg>对比</button>
       <button id="oneToOne" aria-pressed="false" title="查看实际像素，拖动画面平移">100%</button>
@@ -56,14 +57,14 @@ import '../framebrief/framebrief.css';
     </div>
    </div>
    <section id="decisions" aria-label="暗房修改历史">
-    <div class="darkTitle"><h2>修改记录</h2><button id="useVersion" hidden>用此版 ↗</button><button id="restoreShot" hidden>返回样片</button><button class="import">换照片 ↗</button></div>
+    <div class="darkTitle"><h2>修改记录</h2><button id="sharePhoto">发审片 ↗</button><button id="useVersion" hidden>用此版 ↗</button><button id="restoreShot" hidden>返回样片</button><button class="import">换照片 ↗</button></div>
     <div id="versions" role="group" aria-label="选择版本"></div>
     <form id="gradeForm">
      <div class="adjustRow"><input id="direction" placeholder="例如，提亮一点，冷一点" aria-label="修改要求" autocomplete="off" maxlength="80" required><button aria-label="添加版本"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
      <div id="shortcuts"><button type="button">提亮</button><button type="button">暖一点</button><button type="button">黑白</button><button type="button">裁方形</button><button type="button" id="undoCrop">不裁</button></div>
     </form>
     <div class="saveRow"><button id="mixVersions">组合版本</button><button class="open" id="savePhoto">导出 JPG</button><button id="saveNotes">交接单 TXT ↓</button></div>
-    <div class="recall"><span>仅在本机处理 · 离开前请导出</span></div>
+    <div class="recall"><span>仅在本机处理 · 点「项目」保存</span></div>
    </section>
   </div>
   <div id="veil"></div>
@@ -123,7 +124,7 @@ import '../framebrief/framebrief.css';
       <div id="loupe" aria-hidden="true"><div class="image"></div></div>
       <div class="pictureCaption"><span id="filename"></span><span id="effect" aria-live="polite"></span></div>
     </div>
-    <p id="sampleOnly" hidden>去路人为这张样片的预制效果，暗房不支持此操作。</p>
+    <p id="sampleOnly" hidden>此样片为预制效果。自己的照片可在「局部修图」里涂抹消除。</p>
     <div id="samples"><div id="strip" aria-label="切换样片"></div></div></div>
     <section class="inspector" aria-label="核对样片的修图要求">
       <div class="inspectorHead"><h2>修图要求</h2><span id="condition" class="tag"></span></div>
@@ -149,7 +150,7 @@ import '../framebrief/framebrief.css';
   <a href="#home" class="wordmark"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg>FrameBrief</a>
   <a class="storyLink" href="#story">返回样片</a>
   <span class="spacer"></span>
-  <button class="language" lang="en">EN</button>
+  <button class="localProjects">项目</button><button class="language" lang="en">EN</button>
   <button id="about" aria-label="使用说明" title="使用说明"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.4 1-2 1.2-2 2.5m0 3v.1"/></svg></button>
   <button id="newBrief"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>新建<span>交接单</span></button>
   <button id="publish" class="paper"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出<span>文件</span></button>
@@ -169,6 +170,7 @@ import '../framebrief/framebrief.css';
     <button id="originalView" hidden aria-pressed="false">看原片</button>
     <div id="transcript" hidden></div>
     <div class="shotCaption"><span id="frameFile"></span><span id="imageState"></span><span class="spacer"></span>
+     <button id="shareRow" hidden>发审片 ↗</button>
      <button id="zoomProof" aria-label="放大查看构图" title="放大查看构图"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
     </div>
    </div>
@@ -195,6 +197,22 @@ import '../framebrief/framebrief.css';
   <div id="rows" aria-label="照片列表"></div>
  </section>
 </section>
+<dialog id="tools" aria-label="局部修图"></dialog>
+<dialog id="localProjects">
+ <div class="dialogTop"><h2>本机项目</h2><button data-close aria-label="关闭">×</button></div>
+ <p>保存当前暗房和交接台的照片、版本、消息和草稿。只在此浏览器手动保存，清除网站数据会删除项目。请另行备份原片。</p>
+ <label for="projectName">项目名称</label>
+ <div class="toolRow"><input id="projectName" maxlength="80" autocomplete="off"><button id="storeProject" class="paper">保存项目</button></div>
+ <p id="storeStatus" role="status"></p>
+ <h3>打开项目</h3><div id="savedList"></div>
+</dialog>
+<dialog id="sendProof">
+ <div class="dialogTop"><h2>分享审片</h2><span class="spacer" id="proofID"></span><button data-close aria-label="关闭">×</button></div>
+ <img id="sentPreview" alt="效果预览">
+ <p>链接包含这张压缩预览，持有者可查看和转发，无法撤回。请勿分享敏感照片。</p>
+ <p>对方可点图标注、确认，再把反馈发回给你。聊天软件截断长链接时，请发送审片文件。</p>
+ <div class="bar"><button id="proofFile">下载审片文件 ↓</button><button class="paper" id="proofLink">复制审片链接</button></div>
+</dialog>
 <dialog id="mixPanel">
  <form id="mixForm">
   <div class="dialogTop"><h2>组合版本</h2><button type="button" data-close aria-label="关闭">×</button></div>
@@ -220,7 +238,7 @@ import '../framebrief/framebrief.css';
  <textarea id="files" autocomplete="off" spellcheck="false" rows="2" placeholder="用空格或顿号分隔，如 A/0017、B/0017"></textarea>
  <div id="inputError" role="alert" hidden></div>
  <div class="bar"><button id="reset">清空输入</button><button id="go" class="paper">整理交接单 →</button></div>
- <small>仅在本机处理，刷新前请导出。</small>
+ <small>仅在本机处理，离开前请保存项目或导出。</small>
 </dialog>
 <dialog id="delivery">
  <div class="dialogTop"><h2>导出文件</h2><button data-close aria-label="关闭">×</button></div>
@@ -235,12 +253,12 @@ import '../framebrief/framebrief.css';
 </dialog>
 <dialog id="help">
  <div class="dialogTop"><h2>使用说明</h2><button id="ok" data-close aria-label="关闭">×</button></div>
- <h3>暗房</h3><p>打开 JPG、PNG、WebP 或 AVIF 照片，输入“提亮一点，冷一点”或“裁成方形”。还可以调暗、调暖、转黑白、恢复彩色、取消裁切或点选取色。只支持这些基础调整，不会自动去人或磨皮。</p>
+ <h3>暗房</h3><p>打开 JPG、PNG、WebP 或 AVIF 照片，输入“提亮一点，冷一点”或“裁成方形”。还可以调暗、调暖、转黑白、恢复彩色、取消裁切或点选取色。在「局部修图」中涂抹消除小杂物、调整局部曝光或更换背景。每次生成新版本前请检查效果。</p>
  <p>点选版本可回看。试试“还是第一版”，再输入“颜色用第三版”，或点「组合版本」。导出 JPG 和清单时以选中版本为准。</p>
  <h3>样片</h3><p>点击客户原话，查看当时的要求。按住照片可放大。海岸去路人的效果由预制的 AI 局部补图演示。样片中的客户对话均为虚构。</p>
  <h3>交接台</h3><p>导入一组照片，按时间顺序粘贴脱敏的中英文反馈。每条带文件名，或用“全部提亮”调整整组。可省略扩展名，重名时请写全名。也可以只整理文字。</p>
  <p>点选照片核对原片和效果，也可以去暗房微调，再点「用此版」带回交接台。TXT 含全部分组。ZIP 只收录匹配成功且能完成调整的 JPG，待确认、已取消、仅预览和需人工处理的项目会跳过。</p>
- <p>本地按短语和规则判断，不能理解所有口语，请检查原话。刷新后不保留输入和修改。</p>
+ <p>本地按短语和规则判断，不能理解所有口语，请检查原话。在「项目」中手动保存并重新打开。点「发审片」分享一张压缩预览，标注意见需要手动发回。</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="edit">
@@ -283,7 +301,7 @@ import '../framebrief/framebrief.css';
     <p>实拍作品来自 <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash ↗</a>，对话为虚构示例。海滩样片使用预制的 AI 局部补图演示去除跑者。</p>
   </details>
   <div class="finish"><svg viewBox="0 0 32 32"><rect x="7" y="14" width="18" height="15" rx="4"/><path d="M10 14V9a6 6 0 0 1 12 0v5m-6 6v3"/></svg>
-    <h2>轮到你的照片了。</h2><p>导入一组照片，按文件名匹配客户反馈。<br>消息仅在本机处理，请在离开前导出。</p>
+    <h2>轮到你的照片了。</h2><p>导入一组照片，按文件名匹配客户反馈。<br>消息仅在本机处理，离开前请保存项目或导出。</p>
     <a href="#workspace" class="open">打开交接台</a>
   </div>
 </div>

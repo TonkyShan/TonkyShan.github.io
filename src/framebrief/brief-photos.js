@@ -63,11 +63,11 @@ let proofToken=0;
 export function showProof(row,hasPhotos,toast){
  const token=++proofToken,canvas=$('localProof'),original=$('originalView'),state=$('imageState');
  const plan=photoPlan(row);
- canvas.hidden=original.hidden=true;
+ canvas.hidden=original.hidden=$('shareRow').hidden=true;
  $('photoActions').hidden=!hasPhotos;
  $('photoNote').hidden=!plan.reason;
  $('photoNote').textContent=plan.reason||'';
- $('localActions').hidden=!plan.exportable&&!(row.photo&&!row.source.length&&row.state==='hold');
+ $('localActions').hidden=!plan.exportable&&!plan.refinable&&!(row.photo&&!row.source.length&&row.state==='hold');
  $('singleJpg').hidden=!plan.exportable;
  $('singleJpg').disabled=false;
  $('singleJpg').onclick=async()=>{
@@ -81,13 +81,13 @@ export function showProof(row,hasPhotos,toast){
  canvas.width=canvas.height=0;
  original.setAttribute('aria-pressed','false');original.textContent=t('看原片','Original');
  async function paint(before){
-  original.disabled=true;
+  original.disabled=true;$('shareRow').hidden=true;
   try{
    await readImage(row.photo.file,image=>{
     if(token!==proofToken)return;
     renderPhoto(canvas,image,before?base:plan.edit);
     const effect=!before&&plan.edit!==base;
-    canvas.hidden=false;
+    canvas.hidden=$('shareRow').hidden=false;
     state.textContent=effect?t('效果预览','Preview'):t('原片','Original');
     original.hidden=plan.edit===base;
     original.setAttribute('aria-pressed',String(before));

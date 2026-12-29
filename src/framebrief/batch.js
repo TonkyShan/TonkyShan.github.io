@@ -42,7 +42,7 @@ export function photoPlan(row){
  for(const part of splitEdits(row.job)){
   if(/^原片$|^原图$|^original$|^send original$|^交付原片$/i.test(part)||
      !adjustPart(edit,instructions[part.toLowerCase()]||part))
-   return skip(t('含需手工处理的要求，已跳过出图','Manual work required. No JPG generated.'))
+   return {...skip(t('需手动处理，未自动出图。','Manual work required. No JPG generated.')),refinable:!limits.length}
  }
  for(const x of limits){
   if(/仅发预览|preview only/i.test(x))continue;

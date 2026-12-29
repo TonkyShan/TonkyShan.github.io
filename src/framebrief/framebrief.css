@@ -689,3 +689,70 @@ html:lang(en) #newBrief span,html:lang(en) #publish span{margin-left:-3px}
  html:lang(en) #sheet #sampleFlag{position:absolute;z-index:1;background:#0008;color:white;top:60px;right:10px;pointer-events:none}
  html:lang(en) #sheet{position:relative}
 }
+
+/* Local projects, retouching and proof sharing */
+#shareRow{pointer-events:auto}
+#retouch,#sharePhoto{color:var(--amber)}
+#sharePhoto{margin-left:auto}
+.darkTitle #restoreShot{margin:0}
+.darkTitle:has(#restoreShot:not([hidden])) h2{font-size:17px}
+.darkTitle:has(#restoreShot:not([hidden])){gap:8px}
+#stage #useVersion{margin-left:0}
+#savedList{margin-top:12px;color:var(--muted)}
+#savedList>div,.toolRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#savedList>div{border-top:1px solid var(--hairline);padding:6px 0}
+#savedList button:first-child{color:white;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#sentPreview{display:block;margin:18px auto;max-width:100%;max-height:35dvh}
+.framebrief #tools{width:min(94vw,1350px);max-height:95dvh}
+#tools .toolGrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:16px}
+#paintArea{position:relative;overflow:hidden;display:grid;place-items:center;background:#080809;min-height:min(53dvh,480px);min-width:0}
+#brushCursor{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border:1px solid white;box-shadow:0 0 0 1px #0007;border-radius:50%;pointer-events:none}
+#paint{display:block;max-width:100%;max-height:71dvh;touch-action:none;cursor:crosshair}
+#toolModes{position:static;transform:none;background:#0e0e10;width:100%;order:0}
+#toolModes button{flex:1;padding:0 10px}
+#tools .toolRow{gap:10px;justify-content:start}
+#tools .toolRow button{border:1px solid #ffffff21;border-radius:18px;padding:0 14px}
+#tools .toolRow [aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+#tools #colorFill{width:56px;height:34px;padding:2px;cursor:pointer}
+#tools #backOptions .toolRow{margin-top:9px}
+#tools label{gap:12px;margin:15px 0}
+#tools input[type=range]{min-width:0;flex:1;accent-color:#ffbf79}
+#tools output{min-width:52px;text-align:right}
+#tools #toolMsg{color:var(--amber)}
+#keepTool{width:100%;margin-top:10px}
+@media(max-width:980px){
+ .rackButtons{gap:10px}
+ .photoName small{display:none}
+}
+@media(max-width:800px){
+ #tools .toolGrid{grid-template-columns:100%;gap:14px;margin-top:8px}
+ #paintArea{min-height:0}
+ #paint{max-height:40dvh}
+ #tools .settings{width:min(100%,500px);margin:auto}
+ #tools #howTo{font-size:13px;line-height:1.45}
+ #tools #backOptions{display:flex;gap:8px;flex-wrap:wrap}
+ #tools .toolRow button{padding:0 10px;font-size:13px}
+ .utility .storyLink{display:none}
+ .utility{gap:10px}
+}
+@media(max-width:560px){
+ .rack .photoName{display:none}
+ .rackButtons{justify-content:space-between;width:100%}
+ .darkTitle h2{font-size:17px}
+ #tools{padding:14px}
+ #toolModes button{padding:0 7px}
+ .utility #about{display:none}
+ .utility .wordmark{font-size:0;gap:0}
+}
+@media(max-width:405px){
+ .darkTitle:has(#restoreShot:not([hidden])) h2{display:none}
+ .darkTitle:has(#restoreShot:not([hidden])) #sharePhoto{margin:0}
+ html:lang(en) .global nav{gap:8px;font-size:12px}
+ .utility{gap:7px}
+}
+@media(max-width:354px){
+ html:lang(en) .overview .global .storyLink{display:none}
+ html:lang(en) .rackButtons{gap:6px}
+ html:lang(en) #stage :is(#eye,#sideBySide) svg{display:none}
+ .framebrief #tools .modes button{padding-inline:5px}
+}

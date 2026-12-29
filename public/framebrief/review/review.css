@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;padding:0 4vw 24px;max-width:1700px;background:#0b0b0c;color:#fafafa;font:15px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color-scheme:dark}
+header,main,#decision,#notes>div{display:flex;align-items:center;gap:14px}
+header{height:72px;border-bottom:1px solid #ffffff20;margin-bottom:24px}
+strong{font-size:21px;letter-spacing:-.04em}
+#code{font:13px monospace;color:#aaa}
+button,textarea{font:inherit;color:inherit;background:transparent;border:none;cursor:pointer}
+button{min-height:38px;padding:0 10px}
+button:disabled{opacity:.42;cursor:default}
+header button{margin-left:auto}
+main{align-items:start;gap:4vw}
+section{display:grid;place-items:center;flex:1;min-width:0;min-height:60vh;background:#060606}
+#frame{position:relative;max-width:100%}
+img{display:block;max-width:100%;max-height:calc(100dvh - 130px);cursor:crosshair}
+#pins button,#notes b{background:#ffbc75;color:#171717;display:grid;place-items:center;width:25px;height:25px;min-height:0;padding:0;font-size:13px;border-radius:50%;font-weight:600;flex-shrink:0}
+#pins button{position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 6px #0009}
+#pins .active{outline:2px solid white;outline-offset:2px;z-index:1}
+aside{width:clamp(295px,26vw,420px)}
+h1{font-size:24px;letter-spacing:-.025em;margin:0}
+p,small{display:block;color:#aaaab0;margin:10px 0 16px}
+#notes{max-height:37dvh;overflow:auto}
+#notes>div{padding:10px;gap:9px;border-radius:12px;overflow-wrap:anywhere}
+#notes span{white-space:pre-wrap}
+#notes .active{background:#232326}
+textarea{width:100%;resize:vertical;padding:6px;font-size:16px;cursor:text}
+#add{color:#ffbc75}
+#decision{margin:18px 0;gap:6px}
+#decision button,button.primary{border-radius:24px;border:1px solid #ffffff30;flex:1;font-size:14px;min-height:44px}
+#decision [aria-pressed=true]{color:#ffbc75;border-color:#ffbc75}
+button.primary{background:#fff;color:#111;font-weight:600;width:100%}
+#plain{display:block;margin:6px auto;color:#ceced0}
+#msg{color:#ffbc75;text-align:center}
+@media(max-width:780px){
+ header{height:58px;margin-bottom:14px}
+ main{display:block}
+ section{min-height:0}
+ img{max-height:48dvh}
+ aside{width:100%;margin:20px 0}
+ #notes{max-height:none}
+ h1{font-size:21px}
+}
