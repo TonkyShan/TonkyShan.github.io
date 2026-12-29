@@ -279,7 +279,7 @@ function focusRow(r){
 }
 exampleLoad();
 
-const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
+const {layoutDesk,stopShow,replay,captureDesk,resumeDesk,compareDemo}=(()=>{
  const stage=$('stage'),home=$('home'),wall=$('wall'),plate=$('plate'),look=$('look'),still=$('still');
  const intro=stage.querySelector('.coverTitle'),panel=$('decisions'),rack=stage.querySelector('.rack');
  const reel=$('scrub'),curtain=$('curtain'),control=curtain.querySelector('input'),list=$('versions');
@@ -637,7 +637,7 @@ const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
   stage.classList.toggle('mountain',!opened);
   still.alt=opened||credit();
   $('savePhoto').disabled=false;
-  updateVersions();display(0,true);layoutDesk()
+  updateVersions();display(current,true);layoutDesk()
  }
  async function useFile(file,row=null){
   stopShow();
@@ -721,6 +721,11 @@ const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
   $('savePhoto').disabled=true;
   still.decode().then(()=>{if(!opened)loadPhoto()}).catch(()=>{if(!opened)note(t('样片无法加载，请打开本机照片。','Sample unavailable. Open a local photo.'))})
  }
+ function compareDemo(){
+  if(opened)return;
+  go(demo.length-1);setCompare(true);
+  note(t('拖动白线，对比原片和组合版','Drag the line to compare edits.'))
+ }
  function replay(){
   stopShow();jump(0);play()
  }
@@ -748,7 +753,7 @@ const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
   current=0;ready=false;still.src=url;
   await still.decode();loadPhoto();go(data.current)
  }
- return {layoutDesk,stopShow,replay,captureDesk,resumeDesk}
+ return {layoutDesk,stopShow,replay,captureDesk,resumeDesk,compareDemo}
 })();
 
 (()=>{
@@ -756,7 +761,7 @@ const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const frame=$q('.framebrief'),track=$q('.track'),finder=$('viewfinder'),strip=$('strip');
  const movie=$('movie'),video=movie.querySelector('video');
- let sample=0,step=-1,lines=[],start=0,last=0,manual=false,saved=null,waiting=false;
+ let sample=0,step=-1,lines=[],start=0,manual=false,saved=null,waiting=false;
  const keep=()=>edited||!!draft||!example;
 const baseChats=()=>originals[+en];
  const experiment=$('experiment'),phrase=$('phrase');
@@ -1004,7 +1009,6 @@ const baseChats=()=>originals[+en];
   waiting=false;if(!overview())return;
   const y=scrollY;
   document.body.classList.toggle("inStory",y>=start-2);
-  last=y
  }
  addEventListener('scroll',()=>{
   if(!waiting){waiting=true;requestAnimationFrame(paint)}
@@ -1015,7 +1019,7 @@ const baseChats=()=>originals[+en];
   release();stopShow();const write=hash==='#workspace';
   if(write){
    enlarge(false);
-   if(overview())saved={scroll:last,sample,step,manual};
+   if(overview())saved={scroll:scrollY,sample,step,manual};
    if(!keep()&&sample!==active){active=sample;exampleLoad()}
    document.body.className='editing';centerRow();
    expand(false);
@@ -1027,11 +1031,13 @@ const baseChats=()=>originals[+en];
    if(wasWorking&&!keep())sample=active;
    const restore=back&&saved&&saved.sample===sample;
    manual=restore?saved.manual:false;
-   scene(sample);layoutDesk();
+   scene(sample);
+   if(restore)move(hash==='#story'?Math.max(start,saved.scroll):saved.scroll);
+   layoutDesk();
    if(restore){
-    move(hash==='#story'?Math.max(start,saved.scroll):saved.scroll);
     paint();if(manual)moment(saved.step)
-   }else move(hash==='#story'?start:0,!wasWorking)
+   }else if(hash==='#mix')compareDemo();
+   else move(hash==='#story'?start:0,!wasWorking)
   }
   if(!reduced.matches&&write&&!document.startViewTransition)frame.animate([{opacity:.75,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})
  }
