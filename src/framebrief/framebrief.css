@@ -769,6 +769,9 @@ nav .feedbackButton svg{display:none;width:19px;height:19px;fill:none;stroke:cur
 .feelings [aria-pressed=true]:after{background:var(--amber);border-color:var(--amber);box-shadow:inset 0 0 0 3px #19191b}
 #feedback .bar{font-size:14px;color:var(--amber)}
 #feedback .paper{margin-left:auto}
+#feedback :is(#copyFeeling,#checkService){color:var(--amber);font-size:14px}
+#feedback #probeArea{border-top:1px solid var(--hairline);padding-top:12px;margin-top:16px}
+#feedback #consentResult{text-align:right;min-width:0;max-width:45%}
 .usageSettings{padding-top:4px;border-top:1px solid var(--hairline);margin-top:21px}
 #feedback .usageSettings label{justify-content:start;gap:10px;color:white;font-size:15px;cursor:pointer}
 #feedback #usageConsent{margin:0;padding:0;width:17px;height:17px;accent-color:var(--amber)}

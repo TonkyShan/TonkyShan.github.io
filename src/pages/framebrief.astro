@@ -208,6 +208,11 @@ import '../framebrief/framebrief.css';
   <button data-feeling="review" aria-pressed="false">卡在分享审片</button>
  </div>
  <div class="bar"><span id="feedbackResult" role="status"></span><button id="submitFeeling" class="paper" disabled>提交反馈</button></div>
+ <button id="copyFeeling" hidden>复制反馈</button>
+ <div id="probeArea" hidden>
+  <button id="checkService">检测连接</button>
+  <small id="checkResult" role="status">只发送测试信号，不计入使用和反馈。</small>
+ </div>
  <div class="usageSettings">
   <label><input id="usageConsent" type="checkbox">参与匿名统计<span id="consentResult" role="status"></span></label>
   <small>可选，随时关闭。开启后按浏览器分别统计首次访问、导入、发起照片下载和跨日回访。只发送事件类别，不发送标识符、文件名或审片链接。关闭会清除本机计数标记。</small>

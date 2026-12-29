@@ -3,7 +3,7 @@ export let en=false;
 export function setLanguage(lang){en=lang==='en'}
 export const t=(zh,english)=>en?english:zh;
 const copy={
- 反馈:'Feedback',反馈与隐私:'Feedback & privacy',使用反馈:'Your experience','这次用得顺利吗？':'How did it go?',
+ 检测连接:'Check connection','只发送测试信号，不计入使用和反馈。':'Sends a test signal only. Excluded from feedback and usage.',反馈:'Feedback',复制反馈:'Copy feedback',反馈与隐私:'Feedback & privacy',使用反馈:'Your experience','这次用得顺利吗？':'How did it go?',
  '选一个结果，只提交这一项。照片和消息留在本机。':'Only your selection is sent. Photos and messages stay on your device.',
  顺利完成:'Everything worked',卡在导入照片:'Trouble importing photos',卡在修图:'Trouble editing',卡在导出:'Trouble exporting',卡在分享审片:'Trouble sharing a proof',
  提交反馈:'Send feedback',参与匿名统计:'Allow anonymous counts',

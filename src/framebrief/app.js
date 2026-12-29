@@ -12,7 +12,7 @@ import {versionRequest,splitEdits} from './edits.js';
 import {base,cropArea,renderPhoto,describe,adjustPart} from './photo.js';
 
 setupLanguage();
-setupFeedback();
+setupFeedback(copy);
 let examples=en?english:chinese;
 const originals=[chinese,english].map(set=>set.map(x=>x[2]));
 const separator=()=>t('；','; ');
