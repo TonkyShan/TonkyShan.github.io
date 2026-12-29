@@ -18,7 +18,7 @@ export function retouch(still,edit,apply){
   '<label id="power">'+t('曝光','Exposure')+'<input id="ev" type="range" min="-1.5" max="1.5" step=".1" value=".5"><output></output></label>'+
   '<label>'+t('笔刷','Brush')+'<input id="brushSize" type="range" min="1" max="28" value="7"><output></output></label>'+
   '<div class="toolRow"><button id="undoStroke">'+t('撤回一笔','Undo stroke')+'</button><button id="showBase">'+t('修改前','Before')+'</button></div>'+
-  '<small id="toolMsg" role="status"></small><button id="keepTool" class="paper">'+t('生成新版本','Create version')+'</button></div></div>';
+  '<small id="toolMsg" role="status"></small><button id="manualBrush" hidden>'+t('改用手动','Brush manually')+'</button><button id="keepTool" class="paper">'+t('生成新版本','Create version')+'</button></div></div>';
  const source=surface(1,1);
  renderPhoto(source,still,edit);
  const preview=scaled(source,1440),proxy=scaled(source,360),canvas=surface(preview.width,preview.height);
@@ -28,7 +28,13 @@ export function retouch(still,edit,apply){
  const layers={heal:{type:'heal',rect,strokes:[]},light:{type:'light',rect,strokes:[],ev:.5},
   background:{type:'background',rect,strokes:[],color:$('colorFill').value}};
  let layer,stroke,worker,restore=false,before=false,busy=false,warning='',manualMask=false;
+ let loaded=0;
  const size=$('brushSize'),ev=$('ev'),bg=layers.background;
+ function progress(){
+  const percent=Math.min(100,Math.floor(loaded*100/(11210254+4574861)));
+  $('toolMsg').textContent=percent===100?t('正在识别主体…','Finding the subject…'):
+   t('载入本机抠图模型 ','Loading model ')+percent+'% · 16 MB'
+ }
  function redraw(){
   const hasEffect=layer===bg?!!bg.mask&&(!manualMask||bg.strokes.length):layer.strokes.length>0&&layer.ev!==0;
   $('showBase').setAttribute('aria-pressed',before);
@@ -39,7 +45,9 @@ export function retouch(still,edit,apply){
   $('keepTool').textContent=hasEffect?t('应用','Apply ')+layerTitle(layer)+' →':t('生成新版本','Create version');
   $('removeMask').setAttribute('aria-pressed',!restore);
   $('restoreMask').setAttribute('aria-pressed',restore);
-  $('toolMsg').textContent=layer===bg&&!bg.mask?t('正在本机识别主体，首次加载约 16 MB…','Detecting subject locally. First load about 16 MB…'):warning||(layer===bg&&manualMask?t('自动识别不可用，请手动擦除背景。','Detection unavailable. Brush away the background manually.'):'');
+  $('manualBrush').hidden=layer!==bg||!!bg.mask;
+  if(!$('manualBrush').hidden)progress();
+  else $('toolMsg').textContent=warning||(layer===bg&&manualMask?t('请手动涂抹需要替换的背景。','Brush away the background manually.'):'');
   ev.nextElementSibling.textContent=ev.value+' EV';
   size.nextElementSibling.textContent=size.value+'%';
   ctx.drawImage(preview,0,0);
@@ -55,8 +63,14 @@ export function retouch(still,edit,apply){
    redraw()
   };
   try{
-   worker=new Worker('/framebrief/ai/subject.js');
-   worker.onmessage=e=>done(e.data);
+   worker=new Worker('/framebrief/ai/subject.js?v=2');
+   $('manualBrush').onclick=()=>done(null);
+   worker.onmessage=e=>{
+    if(e.data?.loaded){
+     loaded=e.data.loaded;
+     if(layer===bg)progress()
+    }else done(e.data)
+   };
    worker.onerror=()=>done(null);
    const data=input.getImageData(0,0,320,320).data;
    worker.postMessage(data,[data.buffer])
