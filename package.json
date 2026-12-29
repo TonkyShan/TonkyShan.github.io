@@ -16,7 +16,7 @@
     "@astrojs/rss": "^4.0.19",
     "astro": "^7.4.2",
     "fflate": "0.8.2",
-    "mermaid": "^12.2.0",
+    "mermaid": "^13.0.0",
     "remark-breaks": "^4.0.0"
   }
 }
