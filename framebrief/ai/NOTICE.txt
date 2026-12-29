@@ -1,0 +1,12 @@
+FrameBrief background selection, processed on device.
+
+U²-Net: Going Deeper with Nested U-Structure for Salient Object Detection
+Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaiane, Martin Jagersand.
+https://github.com/xuebinqin/U-2-Net
+u2netp.onnx from https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+Apache License 2.0, see U2Net-LICENSE.txt.
+
+ONNX Runtime Web 1.22.0, Microsoft Corporation.
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+Unmodified ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs and ort-wasm-simd-threaded.wasm from onnxruntime-web.
+See ORT-LICENSE.txt and ORT-ThirdPartyNotices.txt.

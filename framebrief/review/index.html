@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>FrameBrief · Review</title>
+<link rel="stylesheet" href="./review.css">
+<script src="./review.js" defer></script>
+</head><body>
+<header><strong>FrameBrief</strong><span id="code"></span><button id="lang"></button></header>
+<p id="problem" role="alert" hidden></p>
+<main hidden>
+ <section><div id="frame"><img alt="" id="photo" draggable="false"><div id="pins"></div></div></section>
+ <aside>
+  <h1></h1><p id="help"></p>
+  <div id="notes"></div>
+  <div id="editing">
+   <button id="add"></button>
+   <div id="decision"><button id="changes"></button><button id="approved"></button></div>
+   <button id="send" class="primary"></button>
+  </div>
+  <button id="plain"></button><p id="msg" role="status"></p>
+  <textarea id="fallback" readonly hidden></textarea>
+  <small></small>
+ </aside>
+</main>
+</body></html>
