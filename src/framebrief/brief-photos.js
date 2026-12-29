@@ -1,3 +1,4 @@
+import {count} from './feedback.js';
 import {t} from './i18n.js';
 import {base,renderPhoto} from './photo.js';
 import {readImage,makePhoto,photoPlan,jpgName,makeJpg,makeArchive} from './batch.js';
@@ -42,7 +43,7 @@ export function attachments(remember,compose){
    try{
     const photo=await makePhoto(file);
     if(token!==generation||!form.open)return;
-    selection.push(photo)
+    selection.push(photo);count('import')
    }catch{bad.push(file.name)}
    if(token!==generation||!form.open)return
   }
@@ -102,7 +103,7 @@ export function showProof(row,hasPhotos,toast){
 }
 function saveBlob(blob,name){
  const a=document.createElement('a');
- a.download=name;a.href=URL.createObjectURL(blob);a.click();
+ a.download=name;a.href=URL.createObjectURL(blob);a.click();count('export');
  setTimeout(()=>URL.revokeObjectURL(a.href),15000)
 }
 

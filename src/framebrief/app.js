@@ -1,3 +1,4 @@
+import {setupFeedback,count} from './feedback.js';
 import {retouch} from './retouch.js';
 import {projects} from './projects.js';
 import {shareProof} from './share.js';
@@ -11,6 +12,7 @@ import {versionRequest,splitEdits} from './edits.js';
 import {base,cropArea,renderPhoto,describe,adjustPart} from './photo.js';
 
 setupLanguage();
+setupFeedback();
 let examples=en?english:chinese;
 const originals=[chinese,english].map(set=>set.map(x=>x[2]));
 const separator=()=>t('；','; ');
@@ -613,10 +615,13 @@ const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
  $('savePhoto').onclick=()=>{
   if(!ready)return;
   stopShow();
-  const canvas=document.createElement('canvas'),name=downloadName();
+  const canvas=document.createElement('canvas'),name=downloadName(),personal=!!sourceFile;
   try{
    render(canvas,selected().edit,true);
-   canvas.toBlob(blob=>download(blob,'.jpg',name),'image/jpeg',.96)
+   canvas.toBlob(blob=>{
+    download(blob,'.jpg',name);
+    if(blob&&personal)count('export')
+   },'image/jpeg',.96)
   }catch{note(t('导出失败，试试较小的照片','Export failed. Try a smaller photo.'))}
  };
  $('saveNotes').onclick=()=>{
@@ -660,6 +665,7 @@ const {layoutDesk,stopShow,replay,captureDesk,resumeDesk}=(()=>{
   savedCount=versions.length;
   still.src=url;still.alt=opened||credit();
   await still.decode();loadPhoto();
+  if(file&&!row)count('import');
   go(index)
  }
  $('refine').onclick=()=>{

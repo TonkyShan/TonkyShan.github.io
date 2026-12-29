@@ -756,3 +756,39 @@ html:lang(en) #newBrief span,html:lang(en) #publish span{margin-left:-3px}
  html:lang(en) #stage :is(#eye,#sideBySide) svg{display:none}
  .framebrief #tools .modes button{padding-inline:5px}
 }
+
+/* Feedback and opt-in counts */
+nav .feedbackButton svg{display:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.framebrief #feedback{width:min(94vw,455px);font-size:16px}
+#feedback h2{letter-spacing:-.015em}
+#feedback p,#feedback small{font-size:14px;line-height:1.6}
+.feelings{margin-top:17px}
+#feedback .feelings button{width:100%;min-height:43px;justify-content:space-between;border-bottom:1px solid var(--hairline);padding:4px 0}
+.feelings button:after{content:'';width:15px;height:15px;border-radius:50%;border:1px solid #77777f}
+.feelings [aria-pressed=true]{color:var(--amber)}
+.feelings [aria-pressed=true]:after{background:var(--amber);border-color:var(--amber);box-shadow:inset 0 0 0 3px #19191b}
+#feedback .bar{font-size:14px;color:var(--amber)}
+#feedback .paper{margin-left:auto}
+.usageSettings{padding-top:4px;border-top:1px solid var(--hairline);margin-top:21px}
+#feedback .usageSettings label{justify-content:start;gap:10px;color:white;font-size:15px;cursor:pointer}
+#feedback #usageConsent{margin:0;padding:0;width:17px;height:17px;accent-color:var(--amber)}
+#consentResult{margin-left:auto;color:var(--muted);font-size:14px}
+#feedback small{margin-bottom:0}
+@media(max-width:1040px){
+ nav .feedbackButton span{display:none}
+ nav .feedbackButton svg{display:block}
+ nav .feedbackButton{display:grid;place-items:center;min-height:34px;min-width:25px}
+ .utility .storyLink{display:none}
+}
+@media(max-width:850px){
+ .global .topLink{display:none}
+}
+@media(max-width:395px){
+ html:lang(en) .global nav{gap:6px}
+ .utility #newBrief .ico{display:none}
+}
+@media(max-width:380px){
+ html:lang(en) .overview .global .storyLink{display:none}
+ .utility #publish{padding-inline:9px}
+ .utility #newBrief span,.utility #publish span{display:none}
+}

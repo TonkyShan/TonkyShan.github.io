@@ -3,6 +3,11 @@ export let en=false;
 export function setLanguage(lang){en=lang==='en'}
 export const t=(zh,english)=>en?english:zh;
 const copy={
+ 反馈:'Feedback',反馈与隐私:'Feedback & privacy',使用反馈:'Your experience','这次用得顺利吗？':'How did it go?',
+ '选一个结果，只提交这一项。照片和消息留在本机。':'Only your selection is sent. Photos and messages stay on your device.',
+ 顺利完成:'Everything worked',卡在导入照片:'Trouble importing photos',卡在修图:'Trouble editing',卡在导出:'Trouble exporting',卡在分享审片:'Trouble sharing a proof',
+ 提交反馈:'Send feedback',参与匿名统计:'Allow anonymous counts',
+ '可选，随时关闭。开启后按浏览器分别统计首次访问、导入、发起照片下载和跨日回访。只发送事件类别，不发送标识符、文件名或审片链接。关闭会清除本机计数标记。':'Optional. Count the first visit, import, photo download request and return on another day once per browser. Only event categories are sent, without IDs, filenames or review links. Turn off to clear local markers.',
  项目:'Projects',本机项目:'Local projects',项目名称:'Project name',保存项目:'Save project',打开项目:'Open a project',
  '保存当前暗房和交接台的照片、版本、消息和草稿。只在此浏览器手动保存，清除网站数据会删除项目。请另行备份原片。':'Manually save both the darkroom and brief, including photos, versions, messages and drafts. Clearing this browser’s site data deletes projects. Keep originals backed up.',
  局部修图:'Retouch','发审片 ↗':'Share ↗',分享审片:'Share for review',效果预览:'Preview','下载审片文件 ↓':'Save review file ↓',复制审片链接:'Copy review link',

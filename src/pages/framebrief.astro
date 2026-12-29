@@ -7,7 +7,7 @@ import '../framebrief/framebrief.css';
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; worker-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://framebrief-events.courteousopal1025.chatgpt.site/count; worker-src 'self'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5" />
   <meta name="description" content="在浏览器里试调照片，回看每次修改。按文件名匹配中英文反馈，预览并批量导出 JPG 和交接清单。照片和消息仅在本机处理。" />
@@ -28,7 +28,7 @@ import '../framebrief/framebrief.css';
 <header class="global">
   <div class="rail">
     <a class="author" href="/" aria-label="返回 ShanTianQi 博客"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg><span>ShanTianQi</span></a>
-    <nav><a href="#home" class="topLink">概览</a><button class="deskLink">暗房</button><a href="#story" class="storyLink">样片</a><button id="guide">使用说明</button><button class="localProjects">项目</button><button class="language" lang="en">EN</button><a href="#workspace" class="navOpen">交接台 <svg viewBox="0 0 16 16"><path d="M3 13 13 3M3 3h10v10"/></svg></a></nav>
+    <nav><a href="#home" class="topLink">概览</a><button class="deskLink">暗房</button><a href="#story" class="storyLink">样片</a><button id="guide">使用说明</button><button class="feedbackButton" aria-label="反馈" title="反馈"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 4zM8 9h8m-8 4h5"/></svg><span>反馈</span></button><button class="localProjects">项目</button><button class="language" lang="en">EN</button><a href="#workspace" class="navOpen">交接台 <svg viewBox="0 0 16 16"><path d="M3 13 13 3M3 3h10v10"/></svg></a></nav>
   </div>
 </header>
 <dialog id="movie" aria-label="41 秒演示"><button id="closeMovie" aria-label="关闭演示">×</button><video playsinline muted controls preload="none" aria-label="带字幕的无声演示"></video></dialog>
@@ -150,7 +150,7 @@ import '../framebrief/framebrief.css';
   <a href="#home" class="wordmark"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M1 79Q30 33 96 14Q49 36 26 69L20 79ZM31 79 62 44 86 79H69L60 65 50 79Z"/></svg>FrameBrief</a>
   <a class="storyLink" href="#story">返回样片</a>
   <span class="spacer"></span>
-  <button class="localProjects">项目</button><button class="language" lang="en">EN</button>
+  <button class="feedbackButton" aria-label="反馈" title="反馈"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 4zM8 9h8m-8 4h5"/></svg><span>反馈</span></button><button class="localProjects">项目</button><button class="language" lang="en">EN</button>
   <button id="about" aria-label="使用说明" title="使用说明"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.4 1-2 1.2-2 2.5m0 3v.1"/></svg></button>
   <button id="newBrief"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>新建<span>交接单</span></button>
   <button id="publish" class="paper"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出<span>文件</span></button>
@@ -197,6 +197,22 @@ import '../framebrief/framebrief.css';
   <div id="rows" aria-label="照片列表"></div>
  </section>
 </section>
+<dialog id="feedback" aria-labelledby="feedbackTitle">
+ <div class="dialogTop"><h2 id="feedbackTitle">这次用得顺利吗？</h2><button data-close aria-label="关闭">×</button></div>
+ <p>选一个结果，只提交这一项。照片和消息留在本机。</p>
+ <div class="feelings" role="group" aria-label="使用反馈">
+  <button data-feeling="done" aria-pressed="false">顺利完成</button>
+  <button data-feeling="import" aria-pressed="false">卡在导入照片</button>
+  <button data-feeling="edit" aria-pressed="false">卡在修图</button>
+  <button data-feeling="export" aria-pressed="false">卡在导出</button>
+  <button data-feeling="review" aria-pressed="false">卡在分享审片</button>
+ </div>
+ <div class="bar"><span id="feedbackResult" role="status"></span><button id="submitFeeling" class="paper" disabled>提交反馈</button></div>
+ <div class="usageSettings">
+  <label><input id="usageConsent" type="checkbox">参与匿名统计<span id="consentResult" role="status"></span></label>
+  <small>可选，随时关闭。开启后按浏览器分别统计首次访问、导入、发起照片下载和跨日回访。只发送事件类别，不发送标识符、文件名或审片链接。关闭会清除本机计数标记。</small>
+ </div>
+</dialog>
 <dialog id="tools" aria-label="局部修图"></dialog>
 <dialog id="localProjects">
  <div class="dialogTop"><h2>本机项目</h2><button data-close aria-label="关闭">×</button></div>
@@ -305,6 +321,6 @@ import '../framebrief/framebrief.css';
     <a href="#workspace" class="open">打开交接台</a>
   </div>
 </div>
-<footer class="signature"><a href="/">ShanTianQi</a><a href="#home">返回概览 ↑</a></footer>
+<footer class="signature"><a href="/">ShanTianQi</a><button class="feedbackButton">反馈与隐私</button><a href="#home">返回概览 ↑</a></footer>
 </body>
 </html>
